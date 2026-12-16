@@ -1,60 +1,159 @@
-import Arrow from '../components/Arrow';
-import { useState, useEffect, useRef } from 'react';
+import { useCallback, useLayoutEffect, useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { href } from '../hooks/useRoute';
 import { profile } from '../data/content';
-import { asset } from '../utils/asset';
 import { MiniLantern } from './Pixel';
+import TopClocks from './TopClocks';
 
-const links = [
-  ['work', 'Work', href.work],
-  ['about', 'About', href.about],
-  ['fun', 'Playground', href.fun],
-  ['journal', 'Journal', href.journal],
-  ['resume', 'Résumé', profile.resume],
+const ease = [0.22, 1, 0.36, 1];
+
+export const NAV = [
+  { id: 'work', label: 'Work', href: href.work },
+  { id: 'about', label: 'About', href: href.about },
+  { id: 'fun', label: 'Fun', href: href.fun },
+  { id: 'resume', label: 'Resume', href: profile.resume, external: true, cursor: 'resume' },
+  { id: 'journal', label: 'Journal', href: href.journal },
+  { id: 'chat', label: 'AliLLM', chat: true },
 ];
 
-export default function Nav({ route, chatOpen, onToggleChat }) {
-  const [expanded, setExpanded] = useState(false);
-  const toggle = useRef(null);
-  const current = route.page === 'project' ? 'work' : route.page;
+const activeId = (route) => (route.page === 'project' ? 'work' : route.page);
 
-  useEffect(() => { setExpanded(false); }, [route.key]);
+/* Name that crossfades to Arabic on hover. */
+export function Brand({ as: Tag = 'a' }) {
+  return (
+    <Tag {...(Tag === 'a' ? { href: href.work } : {})} className="brand" aria-label={profile.name}>
+      <span className="brand-latin">{profile.name}</span>
+      <span className="brand-arabic" lang="ar" dir="rtl" aria-hidden>علي أنس</span>
+    </Tag>
+  );
+}
+
+/* Vertical sidebar nav; a 4px square slides to the active item. */
+export function SideNav({ route, chatOpen, onToggleChat }) {
+  const ref = useRef(null);
+  const [top, setTop] = useState(null);
+  const [instant, setInstant] = useState(true);
+  const lastTop = useRef(null);
+  const current = chatOpen ? 'chat' : activeId(route);
+
+  const measure = useCallback((jump) => {
+    const el = ref.current?.querySelector('[data-active="true"]');
+    if (!el) { lastTop.current = null; setTop(null); return; }
+    const t = el.offsetTop + el.offsetHeight / 2 - 2;
+    if (t !== lastTop.current) { lastTop.current = t; setInstant(jump); setTop(t); }
+  }, []);
+
+  useLayoutEffect(() => { measure(lastTop.current === null); }, [current, measure]);
   useEffect(() => {
-    if (!expanded) return;
-    function close(e) {
-      if (e.key === 'Escape') { setExpanded(false); toggle.current?.focus(); }
-    }
-    window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
-  }, [expanded]);
+    const ro = new ResizeObserver(() => measure(true));
+    if (ref.current) ro.observe(ref.current);
+    return () => ro.disconnect();
+  }, [measure]);
 
   return (
-    <header className="mast" onBlur={e => {
-      if (!e.currentTarget.contains(e.relatedTarget)) setExpanded(false);
-    }}>
-      <a className="wordmark" href={href.work} aria-label={profile.name + ' home'}
-        onClick={() => document.querySelector('.site-scroll')?.scrollTo(0,0)}>
-        <img src={asset('/favicon.svg')} alt="" width="44" height="44"/>
-        <span><b>Ali Anass</b><i lang="ar" dir="rtl" aria-hidden>علي أنس</i></span>
-      </a>
-      <button className="nav-toggle" ref={toggle} aria-expanded={expanded} aria-controls="primary"
-        onClick={() => setExpanded(!expanded)}>{expanded ? 'Close' : 'Menu'}</button>
-      <nav id="primary" data-expanded={expanded} aria-label="Primary">
-        {links.map(([key, label, url]) => (
-          <a key={key} href={url} aria-current={current === key ? 'page' : undefined}
-            onClick={() => {
-              setExpanded(false);
-              if (key === current && route.page === key) document.querySelector('.site-scroll')?.scrollTo(0,0);
-            }}
-            {...(key === 'resume' ? {target:'_blank', rel:'noopener noreferrer', 'data-cursor':'resume'} : {})}>
-            {label}{key === 'resume' && <span aria-hidden> <Arrow/></span>}
+    <nav ref={ref} className="nav" aria-label="Primary">
+      {top !== null && (
+        <motion.span
+          className="nav-mark"
+          initial={false}
+          animate={{ top }}
+          transition={instant ? { duration: 0 } : { duration: 0.35, ease }}
+          aria-hidden
+        />
+      )}
+      {NAV.map((item) => {
+        const active = current === item.id;
+        if (item.chat) {
+          return (
+            <button key={item.id} className="nav-item" data-active={active || undefined} onClick={onToggleChat}>
+              {item.label}
+            </button>
+          );
+        }
+        return (
+          <a
+            key={item.id}
+            className="nav-item"
+            href={item.href}
+            data-active={active || undefined}
+            aria-current={active ? 'page' : undefined}
+            data-cursor={item.cursor}
+            {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          >
+            {item.label}
+            {item.external && <span className="ext">↗</span>}
           </a>
-        ))}
-      </nav>
-      <button className="ask-button" aria-expanded={chatOpen} data-ctx="tea"
-        onClick={() => {setExpanded(false); onToggleChat();}}>
-        <MiniLantern lit={chatOpen}/>{chatOpen ? 'Close' : 'Ask AliLLM'}
-      </button>
-    </header>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function AskPill({ open, onClick }) {
+  return (
+    <button className="ask-pill" data-open={open} onClick={onClick} aria-expanded={open} data-ctx="tea">
+      <MiniLantern lit={open} className="star" />
+      {open ? 'Close AliLLM' : 'Ask AliLLM'}
+    </button>
+  );
+}
+
+/* Small-screen header + full-screen menu */
+export function MobileBar({ route, chatOpen, onToggleChat }) {
+  const [open, setOpen] = useState(false);
+  const current = activeId(route);
+
+  useEffect(() => { setOpen(false); }, [route.key]);
+
+  return (
+    <>
+      <div className="mobile-bar">
+        <Brand />
+        <div className="actions">
+          <AskPill open={chatOpen} onClick={onToggleChat} />
+          <button className="menu-btn" onClick={() => setOpen(true)} aria-expanded={open}>Menu</button>
+        </div>
+      </div>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="mobile-menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <div className="top">
+              <Brand as="span" />
+              <button className="menu-btn" onClick={() => setOpen(false)}>Close</button>
+            </div>
+            <TopClocks />
+            <nav aria-label="Mobile">
+              {NAV.map((item, i) => (
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, delay: 0.04 * i, ease }}
+                >
+                  {item.chat ? (
+                    <button onClick={() => { setOpen(false); onToggleChat(); }}>{item.label}</button>
+                  ) : (
+                    <a
+                      href={item.href}
+                      data-active={current === item.id || undefined}
+                      onClick={() => setOpen(false)}
+                      {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    >
+                      {item.label}
+                    </a>
+                  )}
+                </motion.div>
+              ))}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

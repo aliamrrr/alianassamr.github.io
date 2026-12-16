@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
-import { useRoute } from './hooks/useRoute';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useRoute, href } from './hooks/useRoute';
 import { profile, getProject } from './data/content';
-import Nav from './components/Nav';
+import { SideNav, AskPill, MobileBar, Brand } from './components/Nav';
 import Cursor from './components/Cursor';
 import ChatPanel from './components/ChatPanel';
 import SelectionAsk from './components/SelectionAsk';
 import Footer from './components/Footer';
+import TopClocks from './components/TopClocks';
 import DimaEgg from './components/DimaEgg';
 import Work from './pages/Work';
 import Project from './pages/Project';
@@ -31,7 +32,7 @@ export default function App() {
 
   useEffect(() => {
     scrollRef.current?.scrollTo(0, 0);
-    const t = route.page === 'project' ? (getProject(route.slug)?.title || 'Offside') : TITLES[route.page];
+    const t = route.page === 'project' ? route.slug : TITLES[route.page];
     document.title = `${profile.name} | ${t}`;
   }, [route.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -50,7 +51,7 @@ export default function App() {
   else page = <Work chatOpen={chatOpen} />;
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <Cursor />
       <div className="grain" aria-hidden />
       <SelectionAsk onAsk={askAbout} />
@@ -58,23 +59,64 @@ export default function App() {
 
       <div className="shell">
         <div className="main-col">
-          <div className="site-scroll" ref={scrollRef}>
-            <div className="paper">
-              <Nav route={route} chatOpen={chatOpen} onToggleChat={toggleChat} />
-              <main className={route.page === 'work' ? 'home' : 'inside'} data-askable>
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={route.key} {...enter} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}>
-                    {page}
+          {/* Desktop chrome: brand + nav pinned left, AliLLM pill pinned right */}
+          <div className="chrome">
+            <div className="page-margin">
+              <div className="grid-12">
+                <aside className="chrome-aside">
+                  <motion.div {...enter} transition={{ duration: 0.3, ease: 'easeOut' }} className="pe-auto">
+                    <Brand />
                   </motion.div>
-                </AnimatePresence>
-              </main>
-              <Footer />
+                  <motion.div {...enter} transition={{ duration: 0.3, ease: 'easeOut', delay: 0.05 }} className="chrome-nav-wrap pe-auto">
+                    <SideNav route={route} chatOpen={chatOpen} onToggleChat={toggleChat} />
+                  </motion.div>
+                </aside>
+                <div className="chrome-right">
+                  <div className="pe-auto chrome-right-row">
+                    <AskPill open={chatOpen} onClick={toggleChat} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="site-scroll" ref={scrollRef}>
+            <div className="page-margin">
+              {/* Desktop clocks live in the scrolling page (not the fixed chrome), so they scroll away.
+                  An invisible copy of the pill keeps them in their spot next to the real, fixed pill. */}
+              <div className="scroll-clocks">
+                <div className="grid-12">
+                  <div className="chrome-right">
+                    <div className="chrome-right-row">
+                      <TopClocks />
+                      <span className="pill-ghost" aria-hidden><AskPill open={chatOpen} onClick={() => {}} /></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <MobileBar route={route} chatOpen={chatOpen} onToggleChat={toggleChat} />
+              <div className="grid-12">
+                <main className="content" data-askable>
+                  <AnimatePresence mode="wait" initial={true}>
+                    <motion.div
+                      key={route.key}
+                      {...enter}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.3, ease: 'easeOut' }}
+                      style={{ flex: 1 }}
+                    >
+                      {page}
+                    </motion.div>
+                  </AnimatePresence>
+                  <Footer />
+                </main>
+              </div>
             </div>
           </div>
         </div>
 
         <ChatPanel open={chatOpen} onClose={() => setChatOpen(false)} pending={pending} onPendingHandled={clearPending} />
       </div>
-    </MotionConfig>
+    </>
   );
 }

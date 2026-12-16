@@ -225,24 +225,6 @@ export const projects = [
     gallery: [],
   },
   {
-    slug: 'zoo-ops',
-    title: 'Zoo Ops',
-    tag: 'Python · FastAPI',
-    heading: 'A zoo that runs on your Python code',
-    role: 'Creator',
-    timeline: '2026',
-    team: [],
-    skills: ['Python', 'FastAPI', 'Docker'],
-    media: { src: asset('/media/zoo.webp'), ratio: '1046 / 599' },
-    clickable: true,
-    summary: 'You play Bao, a panda keeper. Visitors are queuing at the gate and the animals need feeding. You can run around doing every job yourself, or write the backend that keeps the zoo alive.',
-    sections: [
-      { title: 'One meal, three requests', body: ['Feed an animal twice and it gets sick. Now imagine the first request worked but the response got lost. What happens when the client retries?', 'That’s the idempotency level. Once you fix it, three attempts still count as one meal. The animal stays healthy.'] },
-      { title: 'Three ways to play', body: ['There are ten patterns. Start with a function to complete, move to tickets in a FastAPI codebase, or debug a simulated distributed system. In the harder modes you also have to place the component on an architecture map before its keeper wakes up.'] },
-    ],
-    link: { label: 'Play Zoo Ops on GitHub', href: 'https://github.com/aliamrrr/zoo-ops' },
-  },
-  {
     // case study reachable from Fun
     slug: 'catchball',
     title: 'CatchBall',
@@ -343,7 +325,13 @@ export const projects = [
   },
 ];
 
-export const workOrder = ['rbfa', 'zoo-ops', 'catchball', 'codmai', 'alten', 'sma3ni', 'taible', 'openbootroom'];
+// Masonry: two independent columns with different card heights, so the rows never line up.
+// Left ≈ 0.56 + 0.76 + 0.75, right ≈ 0.8 + 1.25 (height / width): both columns end close together.
+export const workColumns = [
+  ['rbfa', 'codmai', 'alten'],
+  ['catchball', 'sma3ni'],
+];
+export const workOrder = ['rbfa', 'catchball', 'codmai', 'alten', 'sma3ni'];
 export const getProject = (slug) => projects.find((p) => p.slug === slug);
 
 /* ── Fun: side projects, hackathons, football ─────────────── */

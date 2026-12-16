@@ -32,16 +32,6 @@ export default function DimaEgg() {
   const buf = useRef('');
 
   useEffect(() => {
-    let timer;
-    function celebrate() {
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        setOn(false);
-        requestAnimationFrame(() => setOn(true));
-      }
-      clearTimeout(timer);
-      setToast(true);
-      timer = setTimeout(() => setToast(false), 1600);
-    }
     const onKey = (e) => {
       const t = e.target;
       if (t instanceof Element && t.closest('input, textarea, [contenteditable="true"]')) return;
@@ -49,16 +39,12 @@ export default function DimaEgg() {
       buf.current = (buf.current + e.key.toLowerCase()).slice(-4);
       if (buf.current === 'dima') {
         buf.current = '';
-        celebrate();
+        setOn(false); requestAnimationFrame(() => setOn(true));
+        setToast(true); setTimeout(() => setToast(false), 1600);
       }
     };
     window.addEventListener('keydown', onKey);
-    window.addEventListener('dima', celebrate);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('dima', celebrate);
-    };
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   return (
