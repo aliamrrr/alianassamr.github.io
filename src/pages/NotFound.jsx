@@ -1,3 +1,4 @@
+import Arrow from '../components/Arrow';
 import { useRef } from 'react';
 import { href } from '../hooks/useRoute';
 import { useCanvasLoop } from '../motion/useCanvasLoop';
@@ -84,7 +85,7 @@ export default function NotFound() {
       <p className="value">This page doesn't exist. Take a penalty while you're here.</p>
       <p className="score" ref={scoreRef} />
       <p className="score res" ref={resRef} aria-live="polite" />
-      <a className="back-link" href={href.work}>← Back to Work</a>
+      <a className="back-link" href={href.work}><Arrow direction="left"/> Back to Work</a>
     </div>
   );
 }

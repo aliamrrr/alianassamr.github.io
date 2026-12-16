@@ -18,11 +18,12 @@ export default function About({ chatOpen }) {
 
   return (
     <div className="about">
+      <h1 className="chapter">About me<span>.</span></h1>
       <motion.div {...fade(0.1)} className={`about-intro${squeezed ? ' squeezed' : ''}`}>
         <div className="about-bio">
           <p>I'm an AI engineer working on GenAI and agentic systems, with the AI × SmartOps team at Sopra Steria Next.</p>
           <p>
-            I spend most of my time around the model: the harness, the evals, and what happens after the demo.
+            I test whether assistants find the right documents, check the answers they give, and monitor how much GPU time they use.
           </p>
           <p>
             Outside of work, I decode football with data at{' '}
@@ -33,6 +34,7 @@ export default function About({ chatOpen }) {
             Always up for a conversation about agents, football analytics, or both.{' '}
             <a href={`mailto:${profile.email}`} data-cursor="email" data-ctx="tea">Say hi</a>!
           </p>
+          <p className="credentials">Certifications: Claude Developer, Claude Associate and AWS AI Practitioner.</p>
         </div>
 
         <div className="about-spacer" aria-hidden />

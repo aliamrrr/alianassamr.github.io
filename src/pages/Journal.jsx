@@ -1,3 +1,4 @@
+import Arrow from '../components/Arrow';
 import { useEffect, useState } from 'react';
 import { reduce } from '../motion/engine';
 import { socials } from '../data/content';
@@ -99,7 +100,7 @@ export default function Journal() {
           <p className="label">Meanwhile</p>
           <p className="value">
             {follow.map((s, i) => (
-              <span key={s.label}>{i ? ' · ' : ''}<a href={s.href} data-cursor={s.cursor} {...ext}>{s.label} ↗</a></span>
+              <span key={s.label}>{i ? ' · ' : ''}<a href={s.href} data-cursor={s.cursor} {...ext}>{s.label} <Arrow/></a></span>
             ))}
           </p>
         </div>

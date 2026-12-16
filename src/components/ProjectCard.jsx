@@ -1,3 +1,4 @@
+import Arrow from '../components/Arrow';
 import { useState } from 'react';
 import AssetSlot from './AssetSlot';
 import LiveMatch from './LiveMatch';
@@ -8,7 +9,7 @@ import { href } from '../hooks/useRoute';
 
 /* `active` (optional) lets the Work page play a card without the mouse; otherwise hover drives it. */
 export default function ProjectCard({ project, active, onHover }) {
-  const { clickable, cursor, cursorText, title, tag, slug, url, cardLive, ctx } = project;
+  const { clickable, cursor, cursorText, title, heading, slug, url, cardLive, ctx } = project;
   const media = project.cardMedia || project.media || {};
   const [hover, setHover] = useState(false);
   const on = active ?? hover;
@@ -30,9 +31,8 @@ export default function ProjectCard({ project, active, onHover }) {
         {clickable && !cardLive && <div className="hover-veil" />}
       </div>
       <div className="card-caption">
-        <span className="t">{title}</span>
-        <span className="s">/</span>
-        <span className="g">{tag}</span>
+        <div><h3>{title}</h3><span>{heading}</span></div>
+        <span className="card-arrow" aria-hidden><Arrow/></span>
       </div>
     </div>
   );

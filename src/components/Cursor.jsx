@@ -88,7 +88,7 @@ export default function Cursor() {
   const live = useRef({ pos: { x: -100, y: -100 }, inside: false, mode: 'default', ctx: null, down: false, kick: false });
 
   useEffect(() => {
-    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
     const apply = () => {
       setEnabled(mq.matches);
       document.documentElement.classList.toggle('has-custom-cursor', mq.matches);

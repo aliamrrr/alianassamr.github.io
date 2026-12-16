@@ -30,7 +30,7 @@ export default function AssetSlot({ src, type, ratio = '16 / 9', hint, alt = '',
               <video ref={ref} src={src} poster={poster} controls playsInline preload="metadata" style={mediaStyle}
                 onLoadedMetadata={() => setLoaded(true)} />
             ) : (
-              <video ref={ref} src={src} poster={poster} autoPlay muted loop playsInline style={mediaStyle} onLoadedData={() => setLoaded(true)} />
+              <video ref={ref} src={src} poster={poster} autoPlay={!reduce} muted loop playsInline preload="none" style={mediaStyle} onLoadedData={() => setLoaded(true)} />
             )
           ) : (
             <img ref={ref} src={src} alt={alt} loading="lazy" draggable={false} style={mediaStyle} onLoad={() => setLoaded(true)} />

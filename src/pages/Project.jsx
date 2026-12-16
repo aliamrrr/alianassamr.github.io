@@ -1,3 +1,4 @@
+import Arrow from '../components/Arrow';
 import AssetSlot from '../components/AssetSlot';
 import { TeaPour } from '../components/Pixel';
 import LiveMatch from '../components/LiveMatch';
@@ -14,7 +15,7 @@ export default function Project({ slug }) {
   if (!p.clickable) {
     return (
       <div className="brewing">
-        <a className="back-link" href={href.work}>← Work</a>
+        <a className="back-link" href={href.work}><Arrow direction="left"/> Work</a>
         <TeaPour scale={4} />
         <h1 className="hero-headline sm">{p.title} is still brewing.</h1>
         <p className="value">Case study coming soon. Pour yourself a glass in the meantime.</p>
@@ -28,7 +29,7 @@ export default function Project({ slug }) {
 
   return (
     <article>
-      <a className="back-link" href={href.work}>← Work</a>
+      <a className="back-link" href={href.work}><Arrow direction="left"/> Work</a>
       <h1 className="hero-headline sm">{p.heading}</h1>
 
       <div className="project-meta">
@@ -81,7 +82,7 @@ export default function Project({ slug }) {
           <section className="project-section">
             <h2>Link</h2>
             <p className="value">
-              <a href={p.link.href} target="_blank" rel="noopener noreferrer">{p.link.label} ↗</a>
+              <a href={p.link.href} target="_blank" rel="noopener noreferrer">{p.link.label} <Arrow/></a>
             </p>
           </section>
         )}
@@ -111,7 +112,7 @@ export default function Project({ slug }) {
       {next && next.slug !== p.slug && (
         <div className="next-project">
           <span className="label">Next</span>
-          <a href={href.project(next.slug)} data-cursor="case-study">{next.title} <span style={{ color: 'var(--ink-25)' }}>/</span> <span style={{ color: 'var(--ink-45)' }}>{next.tag}</span> →</a>
+          <a href={href.project(next.slug)} data-cursor="case-study">{next.title} <span style={{ color: 'var(--ink-25)' }}>/</span> <span style={{ color: 'var(--ink-45)' }}>{next.tag}</span> <Arrow direction="right"/></a>
         </div>
       )}
     </article>

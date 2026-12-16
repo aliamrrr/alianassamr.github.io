@@ -87,6 +87,7 @@ export default function Fun({ chatOpen }) {
 
   return (
     <div className="fun">
+      <h1 className="chapter">Playground<span>.</span></h1>
       <div className="filters-wrap" ref={wrapRef}>
         <LanternRail wrapRef={wrapRef} chipRefs={chipRefs} active={filter} prev={prev} since={since} />
         <div className="filters" role="tablist" aria-label="Filter">
