@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="320" height="320" fill="none" role="img" aria-label="Dernier commit" data-wf-id="ali/hackathon" data-wf-pack="blocks" data-wf-motion="auto" data-wf-shape="auto"><title>Dernier commit</title><style>[data-wf-id="ali/hackathon"] .m-el{transform-box:fill-box;transform-origin:center}[data-wf-id="ali/hackathon"] .cursor{transform-box:fill-box;transform-origin:center}[data-wf-id="ali/hackathon"] .bolt{transform-box:fill-box;transform-origin:center}[data-wf-id="ali/hackathon"] .blink{transform-box:fill-box;transform-origin:center}[data-wf-id="ali/hackathon"] .pupils{transform-box:fill-box;transform-origin:center}[data-wf-id="ali/hackathon"] .mouth{transform-box:fill-box;transform-origin:center}@media (prefers-reduced-motion:no-preference){[data-wf-id="ali/hackathon"][data-wf-motion="auto"] .cursor{animation:aa-hackathon-0 0.96s steps(1,end) infinite}[data-wf-id="ali/hackathon"][data-wf-motion="auto"] .bolt{animation:aa-hackathon-1 2.88s cubic-bezier(.42,0,.25,1) infinite}[data-wf-id="ali/hackathon"][data-wf-motion="auto"] .blink{animation:aa-hackathon-2 2.88s cubic-bezier(.42,0,.25,1) infinite}[data-wf-id="ali/hackathon"][data-wf-motion="auto"] .pupils{animation:aa-hackathon-3 2.88s cubic-bezier(.42,0,.25,1) infinite}[data-wf-id="ali/hackathon"][data-wf-motion="auto"] .mouth{animation:aa-hackathon-4 2.88s cubic-bezier(.42,0,.25,1) infinite}@keyframes aa-hackathon-0{0%,49%{opacity:1}50%,100%{opacity:0}}@keyframes aa-hackathon-1{0%,9%,48%,100%{transform:none}20%{transform:rotate(-6deg)}28%{transform:rotate(3deg)}37%{transform:rotate(-2deg)}}@keyframes aa-hackathon-2{0%,12%,18%,74%,80%,100%{transform:none}15%,77%{transform:scaleY(.06)}}@keyframes aa-hackathon-3{0%,9%,68%,100%{transform:none}19%,50%{transform:translateX(-7px)}}@keyframes aa-hackathon-4{0%,14%,52%,100%{transform:none}25%,40%{transform:scale(1.05,.68)}32%{transform:scale(.94,1.15)}}}</style><rect x="13" y="25" width="174" height="144" rx="17" fill="#7940F3"/><rect x="24" y="36" width="152" height="119" rx="10" fill="#271440"/><g class="cmd"><path d="M38 52L50 61L38 70" stroke="#CCFF14" stroke-width="6" stroke-linecap="butt" stroke-linejoin="round" fill="none"/><g class="cursor"><rect x="56" y="68" width="17" height="5" rx="0" fill="#CCFF14"/></g></g><g class="blink"><rect x="39" y="82" width="57" height="43" rx="9" fill="#FAFAFA"/><rect x="106" y="68" width="53" height="53" rx="9" fill="#FAFAFA"/><g class="pupils"><rect x="57" y="86" width="32" height="26" rx="6" fill="#1F1F1F"/><rect x="122" y="76" width="31" height="31" rx="6" fill="#1F1F1F"/></g></g><g class="mouth"><path d="M76 131Q106 135 126 124Q120 145 103 145Q85 146 76 131Z" fill="#CCFF14"/></g><g class="bolt"><path d="M145 4H175L156 25H171L135 58L144 34H128Z" fill="#CCFF14"/></g><path d="M1 163H199V169Q196 185 178 185H22Q4 185 1 169Z" fill="#9F78FF"/><rect x="77" y="163" width="46" height="8" rx="4" fill="#5329BB"/><!--
+MIT License
+
+Copyright (c) 2026 Aditya (adityakodez)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--></svg>
