@@ -221,8 +221,25 @@ export function startScene(stage,items,gravity){
  const resize=new ResizeObserver(shape);resize.observe(stage);
  const view=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake()});view.observe(stage);
  document.addEventListener('visibilitychange',wake);shape();
- return {toggle(on){
-   mode=on;for(const p of bodies){p.spin=on?(p.i%2?1:-1)*1.5:0;if(on)p.vx=Math.cos(p.i)*1.5;else p.a=(p.a%360+540)%360-180}
+ return {
+   surface(x){
+     const u=limit(x/w*N,0,N-1e-5),i=Math.floor(u);
+     return rest+z[i]+(z[i+1]-z[i])*(u-i);
+   },
+   bounce(x){touchLine(x,11);wake()},
+   toggle(on){
+   if(mode===on)return;
+   mode=on;
+   for(const p of bodies){
+     p.spin=on?(p.i%2?1:-1)*1.5:0;
+     if(on){
+       p.vx=Math.cos(p.i)*1.5;
+       p.vy=reduced.matches?0:-1.5-2*Math.sin(p.i*2.9);
+     }else{
+       p.a=(p.a%360+540)%360-180;
+       if(!reduced.matches)p.vy=-5;
+     }
+   }
    wake()
  },stop(){
    view.disconnect();resize.disconnect();cancelAnimationFrame(frameId);

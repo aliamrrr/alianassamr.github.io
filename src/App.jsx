@@ -3,7 +3,7 @@ import { useRoute, href } from './hooks/useRoute';
 import { asset } from './utils/asset';
 import { profile, roles, socials, funItems, funFilters, getProject } from './data/content';
 import { motion, useReducedMotion } from 'framer-motion';
-import Collage, {Postcard,FunRibbon,PullCord} from './components/Collage';
+import Collage, {Postcard,FunRibbon} from './components/Collage';
 import { Face, cast, svg } from './components/Playground';
 import ChatPanel from './components/ChatPanel';
 import SelectionAsk from './components/SelectionAsk';
@@ -12,16 +12,16 @@ const Journal=lazy(()=>import('./pages/Journal'));
 
 const nav=[['about','About Me'],['fun','Fun'],['work','Work'],['contact','Contact']];
 const external={target:'_blank',rel:'noopener noreferrer'};
-function Header({page,ask,gravity,toggle}){
+function Header({page,ask}){
  const home=page==='home'||page==='about';
- return <header className="topline">
+ return <header className={home?"topline intro-nav":"topline"}>
   <a className="logo" aria-label="Ali Anass Amradouch, home" href={href.home} onClick={()=>window.scrollTo(0,0)}>
     <img src={asset('/ali-pixel.png')} width="51" height="51" alt="" fetchPriority="high"/>
   </a>
   <nav aria-label="Primary">{nav.map(([key,label])=><a key={key} href={href[key]} aria-current={page===key?'page':undefined} onClick={()=>{
     if(page==='about'&&key==='about')document.getElementById('about')?.scrollIntoView();
   }}>{label}</a>)}</nav>
-  {home?<PullCord gravity={gravity} toggle={toggle}/>:<button className="ask-link" onClick={ask}>Ask AliLLM</button>}
+  {!home&&<button className="ask-link" onClick={ask}>Ask AliLLM</button>}
  </header>;
 }
 function Work(){
@@ -130,7 +130,7 @@ export default function App(){
    return ()=>window.removeEventListener('keydown',esc);
  },[]);
  let content;
- if(home)content=<><Collage gravity={gravity}/><Postcard ask={ask}/></>;
+ if(home)content=<><Collage gravity={gravity} toggle={toggle}/><Postcard ask={ask}/></>;
  else if(page==='work')content=<Work/>;
  else if(page==='project'&&getProject(slug))content=<div className="case wrap" data-askable><Project slug={slug}/></div>;
  else if(page==='fun')content=<Fun/>;
@@ -139,7 +139,7 @@ export default function App(){
  else if(page==='journal')content=<div className="case wrap"><Journal/></div>;
  else if(page!=='contact')content=<div className="missing"><Face id="panenka"/><h1>Offside!</h1><a href={href.home} className="round-btn">Back home</a></div>;
  return <>
-  <Header page={page==='project'?(['rbfa','alten','sopra','health-insurance'].includes(slug)?'work':'fun'):page} ask={ask} gravity={gravity} toggle={toggle}/>
+  <Header page={page==='project'?(['rbfa','alten','sopra','health-insurance'].includes(slug)?'work':'fun'):page} ask={ask}/>
   <SelectionAsk onAsk={text=>{setPending(text);ask()}}/>
   <motion.main key={home?'home':route.key} initial={reduce||home?false:{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.44,ease:[.22,1,.36,1]}}>
    <Suspense fallback={<div className="loading">Loading…</div>}>{content}</Suspense>
