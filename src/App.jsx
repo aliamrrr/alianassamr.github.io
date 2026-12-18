@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useLayoutEffect, useCallback, lazy, Suspense } from 'react';
 import { useRoute, href } from './hooks/useRoute';
 import { asset } from './utils/asset';
-import { profile, roles, socials, funItems, funFilters, getProject } from './data/content';
+import { profile, socials, funItems, funFilters, getProject } from './data/content';
 import { motion, useReducedMotion } from 'framer-motion';
 import Collage, {Postcard,FunRibbon} from './components/Collage';
 import { Face, cast, svg } from './components/Playground';
@@ -9,6 +9,7 @@ import ChatPanel from './components/ChatPanel';
 import SelectionAsk from './components/SelectionAsk';
 const Project=lazy(()=>import('./pages/Project'));
 const Journal=lazy(()=>import('./pages/Journal'));
+const Work=lazy(()=>import('./pages/Work'));
 
 const nav=[['about','About Me'],['fun','Fun'],['work','Work'],['contact','Contact']];
 const external={target:'_blank',rel:'noopener noreferrer'};
@@ -23,33 +24,6 @@ function Header({page,ask}){
   }}>{label}</a>)}</nav>
   {!home&&<button className="ask-link" onClick={ask}>Ask AliLLM</button>}
  </header>;
-}
-function Work(){
- return <section className="wrap career">
-   <h1 className="work-intro">I’m Ali <a href={href.home} aria-label="Home"><img src={asset('/ali-pixel.png')} alt=""/></a>, an <a href={href.about}>AI engineer</a>. <br/>I build agents and <em>decode football.</em></h1>
-   <div className="jobs">
-    {['sopra','alten','rbfa','health-insurance'].map((slug,i)=>{
-      const p=getProject(slug),role=roles[i];
-      return <details key={slug} className="job-entry" open={i===0}>
-        <summary><span>{role.date}</span><h2>{role.company}</h2><span>{role.title}</span><b aria-hidden="true">+</b></summary>
-        <div className="job-note">
-          <p>{[
-           'At Sopra Steria Next in Nantes, I work on AI agents with the AI × SmartOps team. I design the tools agents use and build tests to find out where they fail.',
-           'I studied how language models answer questions about tables, from identifying useful metadata to testing the answers against public benchmarks.',
-           'I used computer vision to reconstruct defensive lines from match footage. The Belgian national team’s staff used these visualisations to prepare for matches.',
-           'I led a team of four engineers building a tool for health insurance analysts to spot fraud. We presented it to the Ministry of Health.'
-          ][i]}</p>
-          {p.clickable?<a className="script-link" href={href.project(slug)}>Read case study</a>:null}
-        </div>
-      </details>
-    })}
-   </div>
-   <a className="script-link resume" {...external} href={profile.resume}>Full résumé</a>
-   <div className="work-grid">{['rbfa','alten'].map(slug=><a key={slug} className="work-link" href={href.project(slug)}>
-    <div className="cover">{slug==='rbfa'?<img src={asset('/media/rbfa-tactical-frame.jpg')} alt="Defensive lines reconstructed on the pitch"/>:<div className="table-art"><span>Can an LLM<br/>read <em>this</em> table?</span><div className="cell-art">{Array.from({length:24},(_,i)=><i key={i}/>)}</div></div>}</div>
-    <div className="credit"><h3>{getProject(slug).title}</h3><span>{slug==='rbfa'?'Computer vision':'LLM research'} · 2025</span></div>
-   </a>)}</div>
- </section>;
 }
 function Fun(){
  const [category,setCategory]=useState('all'),[popup,setPopup]=useState(null);
