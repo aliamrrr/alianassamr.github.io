@@ -3,7 +3,7 @@
 // the back, so a shirt has two printed sides, an inside and some body. WebGL2, no library.
 import { kits,paintKits,paintHanger,silhouette,BOX } from './kits';
 
-const NX=24,NY=22,ROW=NX+1,COUNT=ROW*(NY+1),LABEL=74,RAIL=30,DEPTH=1500;
+const NX=24,NY=22,ROW=NX+1,COUNT=ROW*(NY+1),LABEL=74,RAIL=30,DEPTH=1500,FRONT=72;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const VERT=`#version 300 es
 in vec3 aPos;in vec3 aNor;in vec2 aUv;
@@ -21,7 +21,7 @@ void main(){
 const FRAG=`#version 300 es
 precision highp float;
 in vec3 vN;in vec2 vUv;out vec4 o;
-uniform sampler2D uTex;uniform vec3 uBase;uniform float uFlip,uMode,uSeed;
+uniform sampler2D uTex,uFold;uniform vec3 uBase;uniform float uFlip,uMode,uSeed;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -31,6 +31,8 @@ float folds(vec2 q){
  float c=noise(q*vec2(17.,8.)+uSeed*2.3);
  return a*.62+b*.5+c*.16;}
 void main(){
+ // Creases are worked out once per shirt, then read back as a height and two slopes.
+ if(uMode>2.5){vec2 e=vec2(.004,0.);float h=folds(vUv);o=vec4(h/1.28,(folds(vUv+e.xy)-h)/e.x/32.+.5,(folds(vUv+e.yx)-h)/e.x/32.+.5,1.);return;}
  vec4 t=texture(uTex,vUv);
  if(uMode>1.5){o=vec4(vec3(.16,.1,.06),t.a*.2);return;}
  float a=clamp((t.a-.5)/max(fwidth(t.a),.0001)+.5,0.,1.);
@@ -39,10 +41,10 @@ void main(){
  if(uMode>.5){o=vec4(col,a);return;}
  bool outside=uFlip>.5?gl_FrontFacing:!gl_FrontFacing;
  vec3 N=normalize(vN);if(N.z<0.)N=-N;
- vec2 e=vec2(.004,0.);
- float h=folds(vUv),hx=(folds(vUv+e.xy)-h)/e.x,hy=(folds(vUv+e.yx)-h)/e.x;
+ vec3 crease=texture(uFold,vec2(vUv.x,1.-vUv.y)).rgb;
+ float h=crease.x*1.28,hx=(crease.y-.5)*32.,hy=(crease.z-.5)*32.;
  vec3 T=normalize(cross(vec3(0.,1.,0.),N)),B=cross(N,T);
- vec3 M=normalize(N-(T*hx+B*hy)*.055);
+ vec3 M=normalize(N-(T*hx+B*hy)*.047);
  vec3 L=normalize(vec3(-.5,-.62,.95));
  float d=dot(M,L)*.5+.5;
  float shade=mix(.46,1.1,smoothstep(.2,.97,d))*mix(.7,1.,smoothstep(0.,.5,N.z))*mix(.94,1.03,h);
@@ -64,7 +66,7 @@ function program(gl){
  ['aPos','aNor','aUv'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));
  gl.linkProgram(p);
  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
- const u={};for(const n of ['uView','uEye','uShift','uFlip','uTex','uBase','uMode','uSeed'])u[n]=gl.getUniformLocation(p,n);
+ const u={};for(const n of ['uView','uEye','uShift','uFlip','uTex','uFold','uBase','uMode','uSeed'])u[n]=gl.getUniformLocation(p,n);
  return {p,u};
 }
 function texture(gl,src){
@@ -143,6 +145,18 @@ export async function startRack({canvas,cells,cord,eyelet}){
  gl.bindBuffer(gl.ARRAY_BUFFER,quadUv);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.FLOAT,false,0,0);
  gl.bindVertexArray(null);
 
+ tex.folds=kits.map((_,i)=>{
+   const n=512,t=gl.createTexture(),f=gl.createFramebuffer();
+   gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,n,n,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+   for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+   gl.viewport(0,0,n,n);gl.useProgram(prog);gl.bindTexture(gl.TEXTURE_2D,null);
+   gl.uniform2f(u.uView,1,1);gl.uniform2f(u.uEye,0,0);gl.uniform4f(u.uShift,0,0,0,0);gl.uniform1f(u.uFlip,0);gl.uniform1f(u.uMode,3);gl.uniform1f(u.uSeed,3.7+i*5.3);
+   gl.bindVertexArray(quad);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,new Float32Array([0,0,0,1,0,0,0,1,0,1,1,0]));
+   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.bindVertexArray(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f);
+   return t;
+ });
+
  let W=0,H=0,dpr=1,active=0,turned=-1,frameId=0,visible=true,last=0,left=0,time=0,grab=null,breeze={x:-999,y:-999,vx:0,vy:0},dead=false,entered=still;
  const lean=[-.2,.15,-.13,.2];
  const shirts=cells.map((el,i)=>({el,i,x:0,vx:0,th:0,vth:0,yaw:lean[i],vyaw:0,z:0,wait:still?0:(cells.length-1-i)*9,
@@ -155,7 +169,7 @@ export async function startRack({canvas,cells,cord,eyelet}){
    dpr=Math.min(2,devicePixelRatio||1);W=box.width;H=box.height;
    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
    for(const s of shirts){
-     const r=s.el.getBoundingClientRect(),room=r.height-LABEL-RAIL;
+     const r=s.el.getBoundingClientRect(),room=r.height-LABEL-RAIL-12;
      s.slot=r.left+r.width/2-box.left;s.cellW=r.width;s.row=Math.round(r.top);s.rail=r.top-box.top+RAIL;
      s.k=Math.min(room/(BOX[1]+36),r.width*1.06/BOX[0]);
      s.w=BOX[0]*s.k;s.h=BOX[1]*s.k;
@@ -185,7 +199,7 @@ export async function startRack({canvas,cells,cord,eyelet}){
  };
  const tmp=[0,0,0];
  function place(s){for(let n=0;n<COUNT;n++){frameOf(s,s.rest[n*3],s.rest[n*3+1],s.rest[n*3+2],tmp);for(let a=0;a<3;a++)s.pos[n*3+a]=s.old[n*3+a]=tmp[a]}}
- function settle(){for(const s of shirts){s.yaw=aim(s);s.z=s.i===active?110:0;s.x=s.slot;s.th=0;place(s)}for(let i=0;i<90;i++)step()}
+ function settle(){for(const s of shirts){s.yaw=aim(s);s.z=s.i===active?FRONT:0;s.x=s.slot;s.th=0;place(s)}for(let i=0;i<90;i++)step()}
  const aim=s=>s.i===turned?Math.PI+lean[s.i]*.6:lean[s.i];
 
  function step(){
@@ -201,7 +215,7 @@ export async function startRack({canvas,cells,cord,eyelet}){
      s.vyaw+=turn*.019-s.vyaw*.145+(held?held.lx/s.w*dx*.03:0);
      const px=s.x,pyaw=s.yaw,pz=s.z;
      s.x+=s.vx;s.th=clamp(s.th+s.vth,-.6,.6);s.yaw+=s.vyaw;
-     s.z+=((s.i===active?110:0)-s.z)*.07;
+     s.z+=((s.i===active?FRONT:0)-s.z)*.07;
      const slide=(s.x-px)*.86,dyaw=(s.yaw-pyaw)*.8,cy=Math.cos(dyaw),sy=Math.sin(dyaw),lift=(s.z-pz)*.95;
      const {pos,old,rest,goal,pin}=s;
      for(let n=0;n<COUNT;n++){
@@ -305,7 +319,7 @@ export async function startRack({canvas,cells,cord,eyelet}){
  function draw(){
    if(dead||!W)return;
    gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-   gl.useProgram(prog);gl.uniform2f(u.uView,W,H);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(u.uTex,0);
+   gl.useProgram(prog);gl.uniform2f(u.uView,W,H);gl.uniform1i(u.uTex,0);gl.uniform1i(u.uFold,1);gl.activeTexture(gl.TEXTURE0);
    for(const s of shirts)upload(s);
    // Shadows on the wall
    gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
@@ -321,7 +335,7 @@ export async function startRack({canvas,cells,cord,eyelet}){
      const kh=s.k*1.08,c=[];
      for(const [x,y] of [[0,0],[700,0],[0,260],[700,260]]){frameOf(s,(x-350)*kh,(y-37)*kh,0,tmp);c.push(tmp[0],tmp[1],tmp[2])}
      plain(c,tex.hanger,[s.slot,s.rail]);
-     gl.uniform1f(u.uMode,0);gl.uniform3f(u.uBase,...kits[s.i].base);gl.uniform1f(u.uSeed,3.7+s.i*5.3);
+     gl.uniform1f(u.uMode,0);gl.uniform3f(u.uBase,...kits[s.i].base);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex.folds[s.i]);gl.activeTexture(gl.TEXTURE0);
      for(const side of [1,0]){
        gl.uniform1f(u.uFlip,side);gl.bindTexture(gl.TEXTURE_2D,tex.kits[s.i][side]);
        gl.bindVertexArray(s.sheets[side].vao);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);

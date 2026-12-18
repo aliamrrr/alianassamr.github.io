@@ -133,7 +133,7 @@ function sopra(c,front,logo){
  cuffs(c,[[16,'#fffdf8'],[9,'#1a1614']]);
  collarRib(c,front,'#1a1614');
  seams(c,'#00000026');
- if(front)put(c,logo,C,356,452);
+ if(front)put(c,logo,C,356,506);
  else{name(c,'#1a1614');number(c,'26',352,'#1a1614')}
 }
 // The table from the thesis: one row, one column, and the cell where they cross.
