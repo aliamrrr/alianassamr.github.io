@@ -3,7 +3,7 @@ import { useRoute, href } from './hooks/useRoute';
 import { asset } from './utils/asset';
 import { profile, roles, socials, funItems, funFilters, getProject } from './data/content';
 import { motion, useReducedMotion } from 'framer-motion';
-import Collage, {Postcard,FunRibbon} from './components/Collage';
+import Collage, {Postcard,FunRibbon,PullCord} from './components/Collage';
 import { Face, cast, svg } from './components/Playground';
 import ChatPanel from './components/ChatPanel';
 import SelectionAsk from './components/SelectionAsk';
@@ -21,10 +21,7 @@ function Header({page,ask,gravity,toggle}){
   <nav aria-label="Primary">{nav.map(([key,label])=><a key={key} href={href[key]} aria-current={page===key?'page':undefined} onClick={()=>{
     if(page==='about'&&key==='about')document.getElementById('about')?.scrollIntoView();
   }}>{label}</a>)}</nav>
-  {home?<button className="gravity" role="switch" aria-label="Gravity" aria-checked={gravity} title={gravity?'Float the objects':'Drop everything'} onClick={()=>{
-    if(window.scrollY>100)window.scrollTo(0,0);
-    toggle(v=>!v);
-  }}><span>Gravity</span><i/></button>:<button className="ask-link" onClick={ask}>Ask AliLLM</button>}
+  {home?<PullCord gravity={gravity} toggle={toggle}/>:<button className="ask-link" onClick={ask}>Ask AliLLM</button>}
  </header>;
 }
 function Work(){

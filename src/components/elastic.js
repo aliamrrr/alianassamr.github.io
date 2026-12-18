@@ -1,8 +1,8 @@
 // A taut line between two fixed pins. Each node exchanges impulses with
 // its neighbours and with the objects it supports, at a fixed simulation step.
 const limit=(v,a,b)=>Math.max(a,Math.min(v,b));
-const N=44;
-// Opaque extents of the nine cutouts at 15° intervals (% of sprite width).
+const N=54;
+// Opaque extents of the cutouts at 15° intervals (% of sprite width).
 // Support height follows the actual silhouette as the object spins.
 const edges=[
   [42,42,42,42,42,42,42,42,42,42,42,42,42,42,41,41,40,41,41,42,41,42,43,43],
@@ -13,7 +13,15 @@ const edges=[
   [35,31,38,44,47,47,44,52,57,57,55,49,42,41,46,49,51,49,44,49,51,51,48,43],
   [42,43,41,39,41,42,41,44,48,50,50,47,45,48,49,48,46,42,44,44,43,41,43,44],
   [42,33,24,28,33,40,45,51,57,59,58,54,47,41,38,35,33,39,47,51,54,54,54,50],
-  [40,49,55,57,55,50,42,51,57,59,59,56,48,56,61,62,59,53,42,51,56,57,55,49]
+  [40,49,55,57,55,50,42,51,57,59,59,56,48,56,61,62,59,53,42,51,56,57,55,49],
+  [35,39,42,43,48,49,47,42,43,43,40,35,35,45,52,56,56,53,47,50,50,47,40,32],
+  [31,28,32,37,42,45,47,47,46,43,40,36,31,28,33,38,43,46,47,47,46,43,39,35],
+  [47,50,50,46,40,31,32,36,38,45,48,49,47,44,38,34,31,27,32,41,47,50,50,47],
+  [47,47,47,47,47,46,46,46,46,46,47,47,47,47,46,46,45,46,47,47,47,47,48,48],
+  [47,47,44,39,30,20,12,16,27,36,43,47,47,47,43,37,28,17,13,21,31,39,45,47],
+  [44,52,58,61,60,55,47,46,48,50,51,49,45,45,47,49,50,49,47,55,60,61,59,53],
+  [47,52,55,54,49,42,46,47,46,47,47,48,47,48,47,46,47,48,46,42,50,54,55,52],
+  [47,47,46,43,38,31,30,37,41,42,45,48,47,45,47,46,43,37,31,33,40,45,48,48]
 ];
 function edge(p,offset=0){
   const u=((p.a+offset)%360+360)%360/15;
@@ -40,10 +48,11 @@ export function startScene(stage,items,gravity){
    dots[1].setAttribute('cx',w-4);
    for(const dot of dots)dot.setAttribute('cy',rest);
    z.fill(0);speed.fill(0);
+   const saved=new Map(bodies.filter(p=>p.parked).map(p=>[p.i,p.parked]));
    drag=null;
    bodies=els.flatMap((el,i)=>{
      const [label,id,desktop,phone,angle,radius]=items[i];
-     const small=w<720;
+     const small=innerWidth<720;
      const pos=small?phone:desktop;
      el.hidden=!pos;
      if(!pos)return [];
@@ -51,8 +60,9 @@ export function startScene(stage,items,gravity){
      const size=Math.round(Math.min(w*d/100,rest*d/(small?142:46)));
      const r=size*radius;
      el.style.width=size+'px';
-     const x=limit(w*u/100,size*.51,w-size*.51),y=limit(rest*v/100,size*.52,rest-size*.55);
-     return [{el,id,i,x,y,r,size,x0:x,y0:y,angle,a:angle,vx:0,vy:0,spin:0}];
+     const parked=saved.get(i);
+     const x=limit(w*(parked?.x??u/100),size*.51,w-size*.51),y=limit(rest*(parked?.y??v/100),size*.52,rest-size*.55);
+     return [{el,id,i,x,y,r,size,parked,x0:x,y0:y,angle,a:angle,vx:0,vy:0,spin:0}];
    });
    paint();wake()
  }
@@ -175,9 +185,22 @@ export function startScene(stage,items,gravity){
    if(p){
      p.el.classList.remove('held');
      if(moved<6)toss(p);
-     else{if(e.timeStamp-time>90)p.vx=p.vy=0;p.spin=p.vx*.46}
+     else{
+       if(e.timeStamp-time>90)p.vx=p.vy=0;
+       if(!mode){
+         // Keep the new centre when floating. Quick flicks carry on a little.
+         park(p,p.x,p.y);
+         if(Math.hypot(p.vx,p.vy)<8){p.vx*=.16;p.vy*=.16}
+       }
+       p.spin=p.vx*.46;
+     }
    }else pluck(x,Math.min(26,12+Math.abs(y-rest)*.25));
    drag=null;wake()
+ }
+ function park(p,x,y){
+   p.x0=limit(x,p.size*.51,w-p.size*.51);
+   p.y0=limit(y,p.size*.51,rest-p.size*.51);
+   p.parked={x:p.x0/w,y:p.y0/rest};
  }
  function key(e){
    if(e.detail!==0)return;
@@ -185,6 +208,12 @@ export function startScene(stage,items,gravity){
    if(p)toss(p);
  }
  function lineKey(e){
+   const p=bodies.find(b=>b.el===e.target);
+   if(p&&!mode&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+     e.preventDefault();
+     const d=e.shiftKey?48:16;
+     park(p,p.x0+d*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),p.y0+d*((e.key==='ArrowDown')-(e.key==='ArrowUp')));wake()
+   }
    if(e.target===hit&&['Enter',' '].includes(e.key)){e.preventDefault();pluck(w*.5,23)}
  }
  const events={pointerdown:down,pointermove:move,pointerup:end,pointercancel:end,lostpointercapture:end,click:key,keydown:lineKey};

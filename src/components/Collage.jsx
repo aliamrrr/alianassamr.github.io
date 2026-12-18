@@ -6,26 +6,91 @@ import {startScene} from './elastic';
 
 // Label, sprite, desktop and mobile centres & sizes, angle, collision radius.
 const items=[
- ['Leather football',0,[9,17,11.8],[13,17,22],-12,.43],
- ['Croissant',3,[28,26,10],[39,27,19],-9,.38],
- ['Chrome star',1,[42,12,7],[56,11,13],12,.40],
- ['Robot hand',7,[65,20,10],[81,22,22],28,.405],
- ['Moroccan ceramics',2,[89,16,9.5],null,12,.445],
- ['Bab Mansour',4,[10,52,10.6],[14,78,22],-10,.396],
- ['Code keys','keys',[88,52,11.6],[83,70,23],-16,.34],
- ['Camera',5,[25,80,11],[43,82,20],-13,.43],
- ['Floppy disk',8,[52,77,6.6],[15,34,11],14,.46],
- ['Audio cable',6,[75,80,11.2],[76,88,18],14,.43],
- ['Match plan','play',[38,67,5.6],null,13,.44],
- ['North star',1,[79,35,3.8],null,-8,.39]
+ ['Leather football',0,[9,15,11.3],[13,13,22],-12,.43],
+ ['Croissant in France',3,[28,25,9.3],[39,24,17],-8,.38],
+ ['CatchBall robot hand',7,[62,22,10],[79,22,20],27,.4],
+ ['Morocco number ten',15,[83,15,10.2],[15,33,16],14,.49],
+ ['Bab Mansour in Meknès',4,[9,51,10.9],[14,76,21],-10,.41],
+ ['Sticker MacBook',9,[89,52,13.2],[82,80,25],-9,.47],
+ ['Hackathon pass',11,[22,80,10.1],[37,87,18],-17,.44],
+ ['Munich stadium',10,[46,82,13.3],[58,72,23],-4,.42],
+ ['Mint tea',16,[84,83,8.4],[61,91,12],10,.43],
+ ['Ali Decodes tactics','play',[35,68,5.2],[32,69,11],11,.42],
+ ['Neural network','nodes',[71,72,6.5],[84,36,12],-8,.45],
+ ['Return key',14,[44,12,5.6],[52,10,11],-4,.49],
+ ['Voice message','note',[18,35,5.5],[65,30,10],-11,.38],
+ ['Git branches','branch',[73,35,3.8],[13,88,8],13,.42],
+ ['Paper plane','plane',[60,79,4.5],null,-12,.42]
 ];
 export function Token({id}){
+ if(typeof id==='number'&&id>=9){
+   const i=id-9;
+   return <span aria-hidden="true" className="cut lab" style={{backgroundPosition:(i%4)*100/3+'% '+Math.floor(i/4)*100+'%'}}/>;
+ }
+ if(id==='branch')return <svg className="diagram" viewBox="0 0 90 90" fill="white" stroke="#181d17" strokeWidth="4" strokeLinecap="round">
+    <path d="M20 14Q23 43 20 74M21 57C22 34 68 61 67 21" fill="none"/>
+    <circle cx="20" cy="14" r="9"/><circle cx="21" cy="74" r="9" fill="#fd8e46"/><circle cx="67" cy="22" r="9" fill="#fbdd52"/>
+ </svg>;
+ if(id==='plane')return <svg className="diagram" viewBox="0 0 100 100" fill="white" stroke="#2455ae" strokeWidth="3" strokeLinejoin="round">
+   <path d="M7 43L93 10L70 85L46 66L30 82L29 55Z"/><path d="M30 82L29 55L93 10L39 61Z" fill="#a5cbfb"/>
+   <path d="M39 61L46 66M19 67L5 78M23 77L9 89"/>
+ </svg>;
+ if(id==='nodes')return <svg className="diagram" viewBox="0 0 104 90" stroke="#282c32" fill="#fff" strokeWidth="1.9" strokeLinejoin="round">
+  <path d="M11 22Q29 19 50 9L93 22L49 45L93 67L48 81L11 66L50 9L93 67M11 22L49 45L11 66M11 22L48 81L93 22" fill="none"/>
+  {[[11,22],[11,66],[50,9],[49,45],[48,81],[93,22],[93,67]].map(([x,y],i)=><ellipse key={i} cx={x} cy={y} rx="6.8" ry="7.5" fill={i===3?'#ffc93b':i>4?'#97d1ca':'#fff'}/>)}
+ </svg>;
+ if(id==='note')return <svg className="diagram" viewBox="0 0 122 90" strokeLinecap="round" strokeLinejoin="round" stroke="#0f735e" fill="none">
+   <path d="M7 26Q8 14 25 14L96 16Q116 16 115 34L113 50Q113 65 96 65L41 66L23 80L24 65Q5 65 6 49Z" fill="#e1f7e9" strokeWidth="3"/>
+   {[8,21,30,13,28,21,11,26,10].map((h,i)=><path key={i} d={'M'+(26+i*8)+' '+(41-h/2)+'v'+h} strokeWidth="4"/>)}
+ </svg>;
+
  if(id==='play')return <svg viewBox="0 0 100 100" aria-hidden="true" className="diagram" fill="none" stroke="#1b3576" strokeLinecap="round" strokeWidth="3.1">
    <path d="M22 84Q6 63 17 51T44 52Q64 68 76 14m-12 8 13-9 5 15" strokeDasharray="4 6"/>
    <path d="M36 17l11 12m-12 0 11-13M64 73l11 11m-12 0 12-11M64 22l13-10 6 14"/><circle cx="23" cy="82" r="8" fill="#1b3576"/><circle cx="54" cy="55" r="9"/>
  </svg>;
- if(id==='keys')return <img alt="" draggable="false" src={asset('/objects/keys.svg')}/>;
  return <span className="cut" aria-hidden="true" style={{backgroundPosition:(id%3)*50+'% '+Math.floor(id/3)*50+'%'}}/>;
+}
+
+export function PullCord({gravity,toggle}){
+ const grip=useRef(null),gesture=useRef(null);
+ function pull(){
+   const scene=document.querySelector('.sky');
+   if(scene){
+     // The taller field can put the line just beyond the fold.
+     const bottom=scene.getBoundingClientRect().bottom+window.scrollY;
+     const target=gravity?0:Math.max(0,bottom-window.innerHeight);
+     window.scrollTo({top:target,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+   }
+   toggle(v=>!v);
+ }
+ const release=(e)=>{
+   const p=gesture.current;
+   if(!p||e.pointerId!==p.id)return;
+   gesture.current=null;
+   const el=grip.current;
+   el.classList.remove('stretching');
+   el.style.setProperty('--travel','0px');
+   if(e.type==='pointerup'&&(p.length>=17||p.distance<7))pull();
+ };
+ return <button className="cable" ref={grip} aria-pressed={gravity} aria-label={gravity?'Pull to float':'Pull to drop'}
+   onPointerDown={e=>{
+     if(e.button!==0||!e.isPrimary)return;
+     gesture.current={id:e.pointerId,x:e.clientX,y:e.clientY,length:0,distance:0};
+     e.currentTarget.setPointerCapture(e.pointerId);
+     e.currentTarget.classList.add('stretching')
+   }}
+   onPointerMove={e=>{
+     const p=gesture.current;
+     if(!p||p.id!==e.pointerId)return;
+     p.distance=Math.max(p.distance,Math.hypot(e.clientX-p.x,e.clientY-p.y));
+     p.length=Math.max(0,e.clientY-p.y);
+     grip.current.style.setProperty('--travel',Math.min(96,Math.pow(p.length,.91))+'px')
+   }}
+   onLostPointerCapture={release} onPointerCancel={release} onPointerUp={release}
+   onClick={e=>{if(e.detail===0)pull()}}>
+    <span className="pull-note">{gravity?'Pull to float':'Pull to drop'}<svg viewBox="0 0 42 23" width="36" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M2 5Q15 23 38 11M29 10L39 10L35 19"/></svg></span>
+    <span className="plug"><Token id={13}/></span>
+ </button>;
 }
 
 export default function Collage({gravity}){
@@ -37,7 +102,7 @@ export default function Collage({gravity}){
  useEffect(()=>{engine.current.toggle(gravity)},[gravity]);
  return <section className="sky" ref={host} aria-label="Ali’s floating collection">
    <h1>Yo! I’m <br/>Ali Anass</h1>
-   {items.map(([name,id])=><button type="button" className="relic" key={name} aria-label={'Throw '+name}><Token id={id}/></button>)}
+   {items.map(([name,id])=><button type="button" className="relic" key={name} title={name} aria-label={'Move or throw '+name}><Token id={id}/></button>)}
    <svg className="filament" preserveAspectRatio="none">
      <path className="strand" />
      <circle cx="4" r="3.6"/><circle cx="99.65%" r="3.6"/>
@@ -51,9 +116,9 @@ const notes=[
   story:<>Salam, I’m Ali Anass Amradouch. I grew up in <i>Meknès</i> and now live in <i>Nantes</i>. I build AI agents at Sopra Steria Next and study football through data.</>,link:href.work,action:'My work'},
  {title:'Match days',photo:'stadium-metropolitano.jpg',cap:'Madrid, match day',stamp:0,mark:'MADRID',code:'ES',label:'Football',
   story:<>The first time I saw Barça play was at the Metropolitano in Madrid. On <i>Ali Decodes</i> I break down what happens between passes, from defensive lines to the spaces teams leave open.</>,link:socials[3].href,action:'Ali Decodes'},
- {title:'Hackathons',photo:'codmai-talent-arena.jpg',cap:'On stage in Barcelona',stamp:8,mark:'BARCELONA',code:'ES',label:'Building',
+ {title:'Hackathons',photo:'codmai-talent-arena.jpg',cap:'On stage in Barcelona',stamp:11,mark:'BARCELONA',code:'ES',label:'Building',
   story:<>At Talent Arena in Barcelona, my teammates and I presented <i>CodmAI</i>. You can ask a question in everyday language and get an answer from football data. We placed second.</>,link:href.project('codmai'),action:'See CodmAI'},
- {title:'After hours',photo:'paris-ai-hackathon.jpg',cap:'Paris AI Hackathon',stamp:6,mark:'PARIS',code:'FR',label:'Radio',
+ {title:'After hours',photo:'paris-ai-hackathon.jpg',cap:'Paris AI Hackathon',stamp:9,mark:'PARIS',code:'FR',label:'Radio',
   story:<>What if AI agents ran a radio station? Adnane and I built <i>Next Radio</i> at the Paris AI Hackathon. It’s one of the projects I make away from the day job.</>,link:href.fun,action:'Side projects'}
 ];
 export function Postcard({ask}){
@@ -84,27 +149,51 @@ export function Postcard({ask}){
  </section>;
 }
 
+// The last stroke of the n becomes the launch ramp for a free kick.
 export function FunRibbon(){
- const [pause,setPause]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
- const line=useRef(null);
- useLayoutEffect(()=>{pause?line.current.pauseAnimations():line.current.unpauseAnimations()},[pause]);
+ const host=useRef(null),ball=useRef(null),path=useRef(null),net=useRef(null),raf=useRef(0);
+ function kick(){
+   cancelAnimationFrame(raf.current);
+   const length=path.current.getTotalLength(),now=performance.now();
+   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   function draw(t){
+     const u=still?1:Math.min(1,Math.max(0,(t-now)/1950));
+     const f=u<.3?.24*(u/.3)**1.5:.24+.76*(u-.3)/.7;
+     const pt=path.current.getPointAtLength(f*length);
+     ball.current.setAttribute('transform','translate('+pt.x+' '+pt.y+') rotate('+f*720+')');
+     if(u<1)raf.current=requestAnimationFrame(draw);
+     else if(!still){
+       net.current.animate([{transform:'scaleX(1)'},{transform:'scaleX(1.23)',offset:.18},{transform:'scaleX(.97)',offset:.46},{transform:'scaleX(1)'}],{duration:540,easing:'ease-out'});
+       host.current.querySelector('.burst').animate([{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:0,transform:'scale(1.2)'}],{duration:740});
+     }
+   }
+   draw(now);
+ }
+ useEffect(()=>{
+   const timer=setTimeout(kick,900);
+   return ()=>{clearTimeout(timer);cancelAnimationFrame(raf.current)}
+ },[]);
  return <div className="fair">
-  <h1 className="word-wave" aria-label="Fun" onPointerMove={e=>{
-    if(e.pointerType!=='mouse'||pause||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    const rect=e.currentTarget.getBoundingClientRect();
-    line.current.style.transform='translateX('+((.5-(e.clientX-rect.left)/rect.width)*85)+'px)';
-  }} onPointerLeave={()=>line.current.style.transform=''}>
-   <svg ref={line} viewBox="0 -22 1500 283" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs><path id="track" d="M-750 141 Q-562.5 31 -375 141 T0 141 T375 141 T750 141 T1125 141 T1500 141 T1875 141 T2250 141 T2625 141"/></defs>
-    <use href="#track" transform="translate(0 22)" fill="none" stroke="#62bfc2" strokeWidth="3"/>
-    <use href="#track" transform="translate(0 27)" fill="none" stroke="#62bfc2" strokeWidth="1"/>
-    {Array.from({length:16},(_,i)=><text key={i} className="ride" fontStyle={i%2?'italic':'normal'} fill={i%2?'#10797b':'#1d2121'}>
-       <textPath href="#track" startOffset={i*228}>Fun<animate attributeName="startOffset" values={i*228+';'+(i-2)*228} dur="7s" repeatCount="indefinite"/></textPath>
-      </text>)}
-   </svg>
-  </h1>
-  <div className="fair-note"><p>Side projects, hackathons and experiments.</p>
-   <button aria-label={pause?'Play Fun animation':'Pause Fun animation'} onClick={()=>{setPause(!pause)}}><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d={pause?'M3 1L15 8L3 15Z':'M3 2H6V14H3ZM10 2H13V14H10Z'}/></svg></button>
-  </div>
+   <h1 aria-label="Fun"><button className="free-kick" ref={host} onClick={kick} title="Replay the free kick" aria-label="Fun · Replay the free kick">
+     <svg viewBox="0 0 676 223" aria-hidden="true">
+       <text x="0" y="173" className="fun-type" textLength="268" lengthAdjust="spacingAndGlyphs">Fun</text>
+       <g strokeLinejoin="round" strokeLinecap="round" fill="none">
+         <path d="M259 168Q298 199 341 143" stroke="#77c9c4" strokeWidth="10"/>
+         <path d="M257 167Q299 195 340 142" stroke="#133d39" strokeWidth="2"/>
+         <path d="M259 174Q301 207 345 148" stroke="#21524f" strokeWidth="1.6"/>
+         <path d="M342 119Q407 19 474 58C547 97 430 149 450 79Q480 3 584 139" stroke="#334043" strokeDasharray="5 9" strokeWidth="2.4"/>
+         <path ref={path} d="M247 83 C262 129 262 162 288 161 Q320 159 342 119 Q407 19 474 58 C547 97 430 149 450 79 Q480 3 584 139 Q596 158 609 161"/>
+         <g ref={net} className="net" stroke="#184656" strokeWidth="2.4">
+          <defs><pattern id="twine" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V12M0 0H12" stroke="#33998d" strokeWidth="1.6"/></pattern></defs>
+          <path d="M552 180L552 94L606 82L643 167L595 182Z" fill="url(#twine)"/>
+          <path d="M551 94L590 103L595 182M590 103L606 82M552 180L595 182L643 167L606 82" strokeWidth="4"/>
+          <path d="M538 184Q589 189 655 171" stroke="#1b2728" strokeWidth="2"/>
+         </g>
+         <path className="burst" d="M629 99l19-20M637 116l26-5M614 84l6-25" stroke="#fa6334" strokeWidth="4"/>
+       </g>
+       <g ref={ball} transform="translate(247 83)"><svg x="-22" y="-22" width="44" height="44" viewBox="0 0 418 418" overflow="hidden"><image href={asset('/objects/collection.webp')} width="1254" height="1254"/></svg></g>
+     </svg>
+   </button></h1>
+   <p>Side projects, hackathons and experiments.</p>
  </div>;
 }
