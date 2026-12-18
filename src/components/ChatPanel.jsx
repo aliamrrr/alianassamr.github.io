@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
-import { MiniLantern, TeaPour } from './Pixel';
+import { TeaPour } from './Pixel';
 
 // Public URL of the AliLLM proxy (see worker/). The Mistral key lives only there, never in this bundle.
 const CHAT_ENDPOINT = import.meta.env.VITE_CHAT_ENDPOINT;
@@ -150,7 +150,7 @@ export default function ChatPanel({ open, onClose, pending, onPendingHandled }) 
       <div className="chat-inner">
         <div className="chat-head">
           <div>
-            <div className="title"><MiniLantern className="star" />AliLLM</div>
+            <div className="title"><img width="30" height="30" src={import.meta.env.BASE_URL+"avatars/alillm.svg"} alt="" />AliLLM</div>
             <div className="sub">Answers from Ali's profile · powered by Mistral</div>
           </div>
           <button className="icon-btn" onClick={onClose} aria-label="Close chat" tabIndex={open ? 0 : -1}>

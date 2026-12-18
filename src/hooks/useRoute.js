@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 
 // Hash routing keeps GitHub Pages happy (no server rewrites needed).
-//   #/          → work
+//   #/          → home
+//   #/work      → work
 //   #/fun       → fun
 //   #/about     → about
 //   #/journal   → journal (blog & sharing)
@@ -10,9 +11,10 @@ import { useEffect, useState } from 'react';
 function parse() {
   const h = window.location.hash.replace(/^#\/?/, '').replace(/\/$/, '');
   const [a, b, ...rest] = h.split('/');
-  if (h === '' || (a === 'work' && !b)) return { page: 'work', key: 'work' };
+  if (h === '') return {page:'home',key:'home'};
+  if (a === 'work' && !b) return { page: 'work', key: 'work' };
   if (a === 'work' && b && rest.length === 0) return { page: 'project', slug: b, key: `work/${b}` };
-  if ((a === 'fun' || a === 'about' || a === 'journal') && !b) return { page: a, key: a };
+  if ((a === 'fun' || a === 'about' || a === 'journal' || a === 'avatars' || a === 'contact') && !b) return { page: a, key: a };
   return { page: 'notfound', key: `404:${h}` };
 }
 
@@ -27,7 +29,10 @@ export function useRoute() {
 }
 
 export const href = {
-  work: '#/',
+  home: '#/',
+  work: '#/work',
+  avatars: '#/avatars',
+  contact: '#/contact',
   fun: '#/fun',
   about: '#/about',
   journal: '#/journal',

@@ -20,7 +20,7 @@ function csp(env) {
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self' https://fonts.googleapis.com",
-    'font-src https://fonts.gstatic.com',
+    "font-src 'self'",
     "img-src 'self' data:",
     "media-src 'self'",
     `connect-src 'self'${chat}`,
