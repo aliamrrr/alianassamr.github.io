@@ -25,9 +25,7 @@ function Header({page,ask,dark}){
  const current=page==='project'?'work':page==='avatars'?'fun':page;
  return <header className={'mast'+(dark?' dark':'')}>
    <a className="monogram" href={href.home} aria-label="Ali Anass Amradouch, home" onClick={()=>{setOpen(false);window.scrollTo(0,0)}}>
-     <svg width="61" height="42" viewBox="0 0 64 44" fill="none" stroke="currentColor" strokeWidth="6.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-       <path d="M27 13c-2-8-16-5-21 6C1 31 10 39 19 31 26 25 28 14 29 10l-5 20c-1 6 6 5 10 0M53 13c-3-7-15-5-20 7-5 11 4 19 13 10 6-7 8-14 10-20l-5 20c-1 5 4 6 9 0"/>
-     </svg>
+     <img src={asset("/ali-pixel.png")} width="50" height="50" alt="" fetchPriority="high" />
    </a>
    <div ref={ref} className={'menu-holder'+(open?' opened':'')}>
     <button className="menu-toggle" onClick={()=>setOpen(!open)} aria-expanded={open} aria-controls="primary">{open?'Close':'Menu'}<span aria-hidden="true"/></button>
