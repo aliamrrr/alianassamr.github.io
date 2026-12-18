@@ -10,11 +10,13 @@ import { href } from '../hooks/useRoute';
 
 export default function Project({ slug }) {
   const p = getProject(slug);
+  const professional=s=>['rbfa','alten','sopra','health-insurance'].includes(s);
+  const work=professional(slug);
 
   if (!p.clickable) {
     return (
       <div className="brewing">
-        <a className="back-link" href={href.work}>All projects</a>
+        <a className="back-link" href={work?href.work:href.fun}>{work?"Back to Work":"Back to Fun"}</a>
         <TeaPour scale={4} />
         <h1 className="hero-headline sm">{p.title} is still brewing.</h1>
         <p className="value">Case study coming soon. Pour yourself a glass in the meantime.</p>
@@ -23,12 +25,12 @@ export default function Project({ slug }) {
   }
 
   const gallery = (p.gallery || []).filter((g) => g.src); // never show empty slots
-  const readable = projects.filter((x) => x.clickable);
+  const readable = projects.filter((x) => x.clickable && professional(x.slug)===work);
   const next = readable[(readable.indexOf(p) + 1) % readable.length];
 
   return (
     <article>
-      <a className="back-link" href={href.work}>All projects</a>
+      <a className="back-link" href={work?href.work:href.fun}>{work?"Back to Work":"Back to Fun"}</a>
       <h1 className="hero-headline sm">{p.heading}</h1>
 
       <div className="project-meta">
