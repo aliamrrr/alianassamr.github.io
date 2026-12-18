@@ -3,6 +3,7 @@ import { useRoute, href } from './hooks/useRoute';
 import { asset } from './utils/asset';
 import { profile, roles, socials, funItems, funFilters, aboutPhotos, getProject } from './data/content';
 import { motion, useReducedMotion } from 'framer-motion';
+import Collage from './components/Collage';
 import Playground, { Face, cast, svg } from './components/Playground';
 import ChatPanel from './components/ChatPanel';
 import SelectionAsk from './components/SelectionAsk';
@@ -34,43 +35,24 @@ function Header({page,ask,dark}){
    <button className="ask" onClick={ask}><Face id="alillm"/>Ask AliLLM</button>
  </header>;
 }
-function Egg({ask}){
- const [orbit,setOrbit]=useState(false),[selected,setSelected]=useState(null),[shake,setShake]=useState(0);
+function HomeIntro({ask}){
+ const [orbit,setOrbit]=useState(false),[selected,setSelected]=useState(null);
  useEffect(()=>{
    const esc=e=>{if(e.key==='Escape'){setOrbit(false);setSelected(null)}};
    window.addEventListener('keydown',esc);return ()=>window.removeEventListener('keydown',esc);
  },[]);
  const pick=selected===null?null:cast[selected];
- return <section className={'stage'+(orbit?' exploring':'')} aria-label="Introduction">
-    <Playground orbit={orbit} onPick={setSelected} shake={shake}/>
-    <div className="hero-body" inert={orbit?'':undefined} aria-hidden={orbit}>
-      <h1 className="wordmark" aria-label="Ali Anass Amradouch">
-        <span className="given">ali</span>
-        <button className="inline-play" aria-label="Explore the avatars in orbit" title="Explore my world" onClick={()=>{window.scrollTo(0,0);setOrbit(true);setSelected(null)}}>
-          {['bab-mansour','panenka','ali','croissant','ai'].map((id,i)=><Face key={id} id={id} style={{'--idx':i-2}}/>)}
-        </button>
-        <span className="surname">amradouch</span>
-      </h1>
-      <p className="intro" data-askable>AI engineer from <a href={href.about}>Meknès <Face id="bab-mansour" /></a> now in <a href={href.about}>Nantes <Face id="croissant"/></a><br/>I build agents and decode football <Face id="panenka"/> data.</p>
-      <div className="hero-actions">
-       <a href={href.work} className="round-btn main-link"><span className="mini-deck" aria-hidden="true">{['rbfa-tactical-frame.jpg','catchball-poster.jpg','codmai-talent-arena.jpg'].map(s=><img key={s} src={asset('/media/'+s)} alt=""/>)}</span>Selected work</a>
-       <a className="link-cv" href={profile.resume} {...external}><svg viewBox="0 0 24 24" fill="none" width="18" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5Z M14 3v5h5M9 12h6m-6 4h4"/></svg>Résumé</a>
-      </div>
-    </div>
-    {orbit&&<div className="orb-copy">
+ if(!orbit)return <Collage openOrbit={()=>{window.scrollTo(0,0);setSelected(null);setOrbit(true)}}/>;
+ return <section className="stage exploring" aria-label="Avatar orbit">
+    <Playground orbit onPick={setSelected}/>
+    <div className="orb-copy">
       <button onClick={()=>setOrbit(false)} className="x" aria-label="Close orbit">×</button>
       <div aria-live="polite" key={selected} className="orb-in">
        <h2>{pick?pick[1]:'My little world'}</h2>
        <p>{pick?pick[2]:'Pick a face to explore.'}</p>
        {pick?.[3]==='chat'?<button className="round-btn" onClick={ask}>Ask AliLLM</button>:<a className="round-btn" href={pick?'#/'+pick[3]:href.avatars}>{pick?(pick[3]==='about'?'About me':pick[3]==='contact'?'Get in touch':pick[3]==='fun'?'Explore Play':'View work'):'All avatars'}</a>}
       </div>
-    </div>}
-    {!orbit&&<div className="floor-controls">
-     <button className="orbit-trigger" onClick={()=>{window.scrollTo(0,0);setOrbit(true);setSelected(null)}} aria-label="Orbit the avatars"><svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.45" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="15" cy="4" r="2" fill="currentColor"/></svg>Orbit</button>
-     <button className="toss" onClick={()=>setShake(v=>v+1)} title="Toss them all">Throw us!
-      <svg viewBox="0 0 63 43" width="57" aria-hidden="true"><path d="M4 5C25 3 35 15 31 23C28 31 14 23 23 16C34 7 53 22 56 37M46 30L56 38L59 26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-     </button>
-    </div>}
+    </div>
  </section>
 }
 
@@ -86,18 +68,20 @@ const covers={
 function Artwork({slug}){
  if(slug==='sma3ni')return <div className="sma-art"><span lang="ar" dir="rtl">سمعني</span><Face id="sma3ni"/><span>Sma3ni</span></div>
  if(slug==='alten')return <div className="table-art"><span>Can an LLM<br/>read <em>this</em> table?</span><div className="cell-art">{Array.from({length:24},(_,i)=><i key={i}/>)}</div></div>
- if(slug==='catchball')return <video poster={asset('/media/catchball-poster.jpg')} src={asset('/media/catchball-loop.mp4')} autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches} muted loop playsInline/>;
+ if(slug==='catchball')return <video poster={asset('/media/catchball-poster.jpg')} src={asset('/media/catchball-loop.mp4')} preload="none" muted loop playsInline
+   onMouseEnter={e=>{if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches)e.currentTarget.play().catch(()=>{})}}
+   onMouseLeave={e=>{e.currentTarget.pause();e.currentTarget.load()}}/>;
  return <img loading="lazy" src={asset('/media/'+covers[slug][2])} alt=""/>;
 }
 function Work({embedded=false}){
- const H=embedded?'h2':'h1';
- return <section className={'work-area wrap'+(embedded?' embedded':'')} aria-label="Selected work">
-   <div className="section-lead"><H>Selected<br/>work<em>.</em></H><p>From tracking a defensive line to teaching a robot to catch. A few projects I’ve worked on.</p></div>
+
+ return <section id={embedded?"home-projects":undefined} tabIndex={embedded?-1:undefined} className={'work-area wrap'+(embedded?' embedded':'')} aria-label="Selected work">
+   {!embedded&&<h1 className="work-intro">I’m Ali <a href={href.about} aria-label="About Ali"><img src={asset('/ali-pixel.png')} alt=""/></a>, an <a href={href.about}>AI engineer</a>. <br/>I build agents and <em>decode football.</em></h1>}
    <div className="work-grid">{Object.keys(covers).map(slug=>{
-    const p=getProject(slug),[id,tag]=covers[slug];
+    const p=getProject(slug),[id,tag]=covers[slug],year=p.tag.match(/20\d{2}/)?.[0];
     return <a className={'work-link cover-'+slug} key={slug} href={href.project(slug)}>
-      <div className="cover"><Artwork slug={slug}/><span className="tag">{tag}</span><div className="show-case"><Face id={id}/>View project</div></div>
-      <div className="credit"><h3>{p.title}</h3><span>{p.tag}</span></div>
+      <div className="cover"><Artwork slug={slug}/><div className="show-case"><Face id={id}/>View project</div></div>
+      <div className="credit"><h3>{p.title}</h3><span>{tag}{year&&" · "+year}</span></div>
     </a>
    })}</div>
  </section>;
@@ -196,7 +180,7 @@ export default function App(){
    return ()=>window.removeEventListener('keydown',esc);
  },[]);
  let content;
- if(page==='home')content=<><Egg ask={ask}/><Work embedded/></>;
+ if(page==='home')content=<><HomeIntro ask={ask}/><Work embedded/></>;
  else if(page==='work')content=<Work/>;
  else if(page==='project'&&getProject(slug))content=<div className="case wrap" data-askable><Project slug={slug}/></div>;
  else if(page==='fun')content=<Fun/>;
