@@ -16,7 +16,7 @@ button,a{color:inherit}
 .topline a:is(:hover,[aria-current]):after,.ask-link:hover:after{transform:scaleX(1)}
 .ask-link{justify-self:end}
 
-.sky{position:relative;width:min(94%,1800px);height:calc(clamp(660px,113svh - var(--head),99vw) - 14px);margin:var(--head) auto 0;isolation:isolate;overflow:hidden}
+.sky{position:relative;width:min(94%,1800px);height:calc(clamp(660px,113svh - var(--head),99vw) - 14px);margin:var(--head) auto 0;isolation:isolate;overflow-x:clip;z-index:2}
 .sky h1{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);white-space:nowrap;font:400 min(7.4vw,14.4svh,148px)/1.14 var(--serif);letter-spacing:-.054em;pointer-events:none;color:#111;z-index:1}
 .sky h1 br{display:none}
 .relic{position:absolute;left:0;top:0;aspect-ratio:1;border-radius:36%;touch-action:none;user-select:none;cursor:grab;will-change:transform;-webkit-touch-callout:none;z-index:2}
@@ -194,8 +194,10 @@ button,a{color:inherit}
 @media(max-width:370px){
  .filters button,.filters button[aria-pressed=true]{font-size:12px}
 }
-/* The period is the only moving part of the Lora exclamation mark. */
-.sky h1:has(.bang:is(:hover,:focus-visible,.aiming,.in-flight)){z-index:5}
+/* The dot of the exclamation mark is the gravity of the page. */
+.ltr{position:relative}
+.defs{position:absolute}
+.sky h1:has(.bang:is(:hover,:focus-visible,.aiming)){z-index:5}
 .bang{
   position:relative;display:inline-block;vertical-align:baseline;
   width:.289em;height:.716em;margin:0 .014em 0 -.004em;
@@ -207,32 +209,30 @@ button,a{color:inherit}
 .bang>*{pointer-events:none}
 .bang .stem{
   position:absolute;display:block;height:100%;width:100%;left:0;top:0;
-  transform-origin:50% 7%;transform:rotate(var(--tilt,0deg)) scaleY(var(--stretch,1));
-  transition:transform .35s var(--lift);overflow:visible
+  transform-origin:50% 4%;transform:rotate(var(--tilt,0deg)) scaleY(var(--stretch,1));overflow:visible
 }
 .bang.aiming{cursor:grabbing}
-.bang.aiming .stem{transition:none}
 .axis{
   position:absolute;left:50%;bottom:.049em;transform:translate(-50%,50%);
   width:clamp(12px,.161em,25px);aspect-ratio:1;
 }
 .trace{display:block;width:1px;height:1px;position:absolute;left:50%;top:50%;overflow:visible}
 .trace path{stroke:#ff4c29;stroke-width:1.75;stroke-dasharray:1.5 4;stroke-linecap:round;fill:none}
-.planet,.marble{position:absolute;display:block;inset:0}
-.marble{
-  border-radius:50%;background:#ff4b24;
-  box-shadow:inset -.025em -.018em .035em #b4210a55;
-  transition:scale .3s var(--lift)
-}
+.planet{position:absolute;display:block;inset:0}
+.marble{display:block;width:100%;height:100%;overflow:visible;transition:scale .3s var(--lift)}
+.skin{transform-box:view-box;transform-origin:50% 50%}
 .orbit-line{
  position:absolute;left:-57%;top:-57%;width:214%;height:214%;
  color:#181816;overflow:visible;transition:opacity .16s,rotate .55s var(--go);
 }
 .bang:is(:hover,:focus-visible) .orbit-line{rotate:185deg}
 .bang:is(:hover,:focus-visible) .marble{scale:1.18}
-.bang[aria-pressed=true] .orbit-line{rotate:62deg}
-.bang.aiming .orbit-line,.bang.in-flight .orbit-line{opacity:0}
-.bang[aria-pressed=true]:hover .orbit-line{rotate:245deg}
+.bang.aiming .orbit-line{opacity:0}
+.gap{position:absolute;inset:-22%;width:144%;height:144%;overflow:visible;opacity:0}
+.gap circle{fill:#fff0;stroke:#ff4b24;stroke-width:7;stroke-dasharray:14.1 14.1;transform-box:fill-box;transform-origin:center;transition:fill .2s}
+.sky:is([data-ball=fall],[data-ball=loose],[data-ball=wind],[data-ball=fly]) .planet{visibility:hidden}
+.sky:is([data-ball=loose],[data-ball=wind],[data-ball=fly]) .gap{opacity:1}
+.sky.armed .gap circle{fill:#ff4b2433}
 .ink-note{
   position:absolute;right:47%;top:calc(100% + .85em);
   font:400 clamp(17px,1.45vw,24px)/1.1 Kalam,cursive;
@@ -241,8 +241,24 @@ button,a{color:inherit}
 }
 .ink-note span{display:inline-block;transform:rotate(-8deg) translateY(.42em)}
 .ink-note svg{width:3.1em;margin-left:.23em}
-.bang:is(:hover,:focus-visible) .ink-note{color:#d63e1d;transform:translateY(.12em)}
-.bang.aiming .ink-note,.bang.in-flight .ink-note{opacity:0}
+.bang:is(:hover,:focus-visible) .ink-note,.sky.armed .ink-note{color:#d63e1d;transform:translateY(.12em)}
+.bang.aiming .ink-note,.sky[data-ball=fall] .ink-note{opacity:0}
+.dot-ball{position:absolute;left:0;top:0;width:50px;height:50px;z-index:6;padding:0;border-radius:50%;background:none;cursor:grab;touch-action:none;user-select:none;-webkit-touch-callout:none;will-change:transform}
+.dot-ball[hidden]{display:none}
+.dot-ball:before{content:'';position:absolute;inset:-12px;border-radius:50%}
+.dot-ball>*{pointer-events:none}
+.dot-ball.held{cursor:grabbing}
+.dot-ball:focus-visible{outline:2px solid #15877f;outline-offset:5px}
+.ball-note{position:absolute;left:0;top:0;z-index:6;width:0;pointer-events:none;color:#2b2a27;font:400 clamp(17px,1.35vw,22px)/1 Kalam,cursive;letter-spacing:-.035em;opacity:0;transition:opacity .25s}
+.sky[data-ball=loose] .ball-note{opacity:1;transition-delay:.7s}
+.sky[data-ball=loose]:has(.dot-ball.held) .ball-note{opacity:0;transition-delay:0s}
+.ball-note svg{position:absolute;left:calc(var(--off,0px) - 14px);top:8px;width:38px;height:34px}
+.ball-note span{position:absolute;left:calc(var(--off,0px) + 28px);top:27px;white-space:nowrap;transform:rotate(-3deg)}
+.strand{stroke-width:calc(1.55px + var(--tense,0)*1.7px)}
+.sky.armed .strand{stroke:#ff4b24}
+.aim{fill:none;stroke:#ff4b24;stroke-width:5;stroke-linecap:round;stroke-dasharray:.1 15;opacity:0}
+.shock{fill:none;stroke:#ff4b24;stroke-width:5;stroke-linecap:round;stroke-dasharray:.1 17;opacity:0}
+.filament:has(.pull:is(:hover,:focus-visible)) .shock{stroke:#ff4b24}
 @media(max-width:719px){
   .topline.intro-nav{grid-template-columns:auto 1fr;gap:6%}
   .intro-nav nav{justify-content:space-between}
@@ -252,8 +268,17 @@ button,a{color:inherit}
   .ink-note span{transform:rotate(-7deg) translateY(.1em)}
   .ink-note svg{width:2.55em;transform:scaleY(-1)}
   .axis{width:clamp(10px,.17em,16px)}
+  .dot-ball{width:40px;height:40px}
+  .ball-note svg{width:30px;height:27px;left:calc(var(--off,0px) - 12px)}
+  .ball-note span{top:22px;left:calc(var(--off,0px) + 22px)}
 }
 @media(prefers-reduced-motion:no-preference){
- .bang:not(:hover,:focus-visible,.aiming,.in-flight) .orbit-line{animation:wobble-planet 5s ease-in-out infinite}
+ .bang:not(:hover,:focus-visible,.aiming) .orbit-line{animation:wobble-planet 5s ease-in-out infinite}
  @keyframes wobble-planet{0%,55%,100%{transform:rotate(0)}72%{transform:rotate(25deg)}85%{transform:rotate(-5deg)}}
+ .sky[data-ball=loose] .gap circle{animation:gap-turn 9s linear infinite}
+ @keyframes gap-turn{to{transform:rotate(360deg)}}
+ .sky[data-ball=loose] .ball-note svg{animation:nudge 1.5s ease-in-out infinite}
+ @keyframes nudge{50%{transform:translateY(6px)}}
+ .aim{animation:aim-run .5s linear infinite}
+ @keyframes aim-run{to{stroke-dashoffset:-15.1}}
 }

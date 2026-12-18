@@ -16,7 +16,7 @@ function Header({page,ask}){
  const home=page==='home'||page==='about';
  return <header className={home?"topline intro-nav":"topline"}>
   <a className="logo" aria-label="Ali Anass Amradouch, home" href={href.home} onClick={()=>window.scrollTo(0,0)}>
-    <img src={asset('/ali-pixel.png')} width="51" height="51" alt="" fetchPriority="high"/>
+    <img src={asset('/ali-pixel.png')} width="51" height="51" alt="" fetchpriority="high"/>
   </a>
   <nav aria-label="Primary">{nav.map(([key,label])=><a key={key} href={href[key]} aria-current={page===key?'page':undefined} onClick={()=>{
     if(page==='about'&&key==='about')document.getElementById('about')?.scrollIntoView();

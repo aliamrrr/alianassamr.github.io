@@ -51,75 +51,49 @@ export function Token({id}){
  return <span className="cut" aria-hidden="true" style={{backgroundPosition:(id%3)*50+'% '+Math.floor(id/3)*50+'%'}}/>;
 }
 
-// The punctuation and its hit target share the headline baseline.
-function GravityMark({gravity,toggle,engine}){
- const ref=useRef(null),gesture=useRef(null),frame=useRef(0);
- useEffect(()=>()=>cancelAnimationFrame(frame.current),[]);
- function moveDot(x,y,sx=1,sy=1){
-   ref.current.querySelector('.planet').style.transform='translate3d('+x+'px,'+y+'px,0) scale('+sx+','+sy+')';
- }
+// Five seams out of one pentagon: enough to read as a football, even at the size of a full stop.
+const spoke=(i,r)=>{const a=(i*72-90)*Math.PI/180;return [(50+r*Math.cos(a)).toFixed(1),(50+r*Math.sin(a)).toFixed(1)]};
+const patch=i=>[[-11,36],[11,36],[14,60],[-14,60]].map(([d,r])=>{const a=(i*72-90+d*1.25)*Math.PI/180;return (50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1)}).join('L');
+function Marble(){
+ return <svg className="marble" viewBox="0 0 100 100" aria-hidden="true">
+   <circle cx="50" cy="50" r="50" fill="#ff4b24"/>
+   <g className="skin" clipPath="url(#marble-edge)">
+     <path d={'M'+[0,1,2,3,4].map(i=>spoke(i,17).join(' ')).join('L')+'Z'} fill="#a3210a"/>
+     <path d={[0,1,2,3,4].map(i=>'M'+patch(i)+'Z').join('')} fill="#a3210a"/>
+     <path d={[0,1,2,3,4].map(i=>'M'+spoke(i,17).join(' ')+'L'+spoke(i,37).join(' ')).join('')} stroke="#a3210a" strokeWidth="3" fill="none"/>
+   </g>
+   <circle cx="50" cy="50" r="50" fill="url(#marble-light)"/>
+ </svg>;
+}
+
+// The dot of the exclamation mark carries the gravity of the page. Pull it and let go:
+// it falls, lands on the line, and everything else follows. It only comes back when you shoot it.
+function GravityMark({gravity,engine}){
+ const ref=useRef(null),gesture=useRef(null);
+ function moveDot(x,y,k=1){ref.current.querySelector('.planet').style.transform='translate3d('+x+'px,'+y+'px,0) scale('+k+')'}
  function fire(x=0,y=0){
-   const el=ref.current,sky=el.closest('.sky');
-   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-   const box=sky.getBoundingClientRect(),anchor=el.querySelector('.axis').getBoundingClientRect();
-   const origin=anchor.left+anchor.width/2-box.left,top=anchor.top+anchor.height/2-box.top;
-   const radius=anchor.width*.5;
-   cancelAnimationFrame(frame.current);
-   toggle(v=>!v);
-   const target=gravity?0:Math.max(0,box.bottom+window.scrollY-innerHeight);
-   if(Math.abs(window.scrollY-target)>1)window.scrollTo({top:target,behavior:reduced?'instant':'smooth'});
-   el.classList.remove('in-flight');
-   if(reduced){moveDot(0,0);return}
-   el.classList.add('in-flight');
-   const start=performance.now();
-   let landed=false;
-   const direction=gravity?-1:1;
-   function fly(t){
-     const ms=t-start,fall=gravity?280:385;
-     const progress=Math.min(1,ms/fall);
-     const line=engine.current?.surface(origin)??box.height-80;
-     const distance=gravity?-Math.min(top-25,box.height*.16):line-top-radius;
-     if(!landed && progress>=1){
-       landed=true;
-       if(!gravity)engine.current?.bounce(origin);
-     }
-     if(progress<1){
-       const u=gravity?1-(1-progress)**2:progress*progress;
-       moveDot(x*(1-u),y+(distance-y)*u,1-.16*progress,1+.32*progress);
-     }else{
-       // A little squash at contact, then a short damped bounce into the letter.
-       const u=Math.min(1,(ms-fall)/540);
-       const spring=Math.exp(-5.4*u)*Math.cos(7.5*u)*(1-u);
-       const squash=Math.max(0,1-u*10);
-       moveDot(direction*18*Math.sin(Math.PI*u)*(1-u),distance*spring,1+.5*squash,1-.42*squash);
-     }
-     if(ms<fall+540)frame.current=requestAnimationFrame(fly);
-     else{moveDot(0,0);el.classList.remove('in-flight')}
-   }
-   frame.current=requestAnimationFrame(fly);
+   if(gravity){engine.current.recall();return}
+   const box=ref.current.closest('.sky').getBoundingClientRect(),over=box.bottom+48-innerHeight; // room to draw the line back
+   if(over>1)window.scrollBy({top:over,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+   engine.current.drop({x,y});
+   moveDot(0,0);
  }
  function start(e){
    if(!e.isPrimary||e.button!==0)return;
-   cancelAnimationFrame(frame.current);
-   moveDot(0,0);
-   const el=e.currentTarget;
-   el.classList.remove('in-flight');
-   el.setPointerCapture(e.pointerId);
-   el.classList.add('aiming');
-   gesture.current={x:e.clientX,y:e.clientY,id:e.pointerId};
+   e.currentTarget.setPointerCapture(e.pointerId);
+   if(!gravity)e.currentTarget.classList.add('aiming');
+   gesture.current={x:e.clientX,y:e.clientY,id:e.pointerId,dx:0,dy:0};
  }
  function aim(e){
    const g=gesture.current;
-   if(!g||e.pointerId!==g.id)return;
-   const dx=e.clientX-g.x,dy=e.clientY-g.y;
-   g.dx=Math.tanh(dx/140)*46;
-   g.dy=Math.tanh(dy/135)*103;
+   if(!g||e.pointerId!==g.id||gravity)return;
+   g.dx=Math.tanh((e.clientX-g.x)/140)*46;
+   g.dy=Math.tanh((e.clientY-g.y)/135)*103;
+   engine.current.lean(-g.dx*.25);
    const el=e.currentTarget;
-   el.style.setProperty('--tilt',-g.dx*.25+'deg');
    el.style.setProperty('--stretch',Math.max(.7,1+g.dy*.003));
-   const tether=el.querySelector('.tether');
-   tether.setAttribute('d','M0 0 Q'+g.dx*.15+' '+g.dy*.76+' '+g.dx+' '+g.dy);
-   moveDot(g.dx,g.dy,1.08,1.08);
+   el.querySelector('.tether').setAttribute('d','M0 0 Q'+g.dx*.15+' '+g.dy*.76+' '+g.dx+' '+g.dy);
+   moveDot(g.dx,g.dy,1.08);
  }
  function release(e){
    const g=gesture.current;
@@ -127,14 +101,13 @@ function GravityMark({gravity,toggle,engine}){
    gesture.current=null;
    const el=e.currentTarget;
    el.classList.remove('aiming');
-   el.style.removeProperty('--tilt');
    el.style.removeProperty('--stretch');
    el.querySelector('.tether').removeAttribute('d');
    if(e.type==='pointerup')fire(g.dx,g.dy);
    else moveDot(0,0);
  }
  return <button type="button" className="bang" ref={ref} aria-label="Gravity" aria-pressed={gravity}
-    aria-description={gravity?'Float the objects again':'Drop the objects onto the elastic line'}
+    title={gravity?'Shoot the dot back':'Drop the dot'}
     onPointerDown={start} onPointerMove={aim} onPointerUp={release} onPointerCancel={release}
     onLostPointerCapture={release} onClick={e=>{if(e.detail===0)fire()}}>
     <svg className="stem" viewBox="0 0 266 716" aria-hidden="true">
@@ -142,7 +115,8 @@ function GravityMark({gravity,toggle,engine}){
     </svg>
     <span className="axis" aria-hidden="true">
       <svg className="trace"><path className="tether"/></svg>
-      <span className="planet"><span className="marble"/>
+      <svg className="gap" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/></svg>
+      <span className="planet"><Marble/>
         <svg className="orbit-line" viewBox="0 0 64 64" fill="none">
           <g transform="rotate(-28 32 32)">
            <path d="M18 25C-7 29-3 43 32 42S73 28 46 25" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/>
@@ -152,7 +126,7 @@ function GravityMark({gravity,toggle,engine}){
       </span>
     </span>
     <span className="ink-note" aria-hidden="true">
-      <span>{gravity?'Float again':'Drop it!'}</span>
+      <span>{gravity?'Aim here':'Drop it!'}</span>
       <svg viewBox="0 0 70 48" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 38C15 49 40 42 39 31C38 21 24 31 33 36C47 43 62 25 64 5M55 14L64 4L68 16"/>
       </svg>
@@ -160,21 +134,29 @@ function GravityMark({gravity,toggle,engine}){
  </button>;
 }
 
+const Letters=({children})=>[...children].map((c,i)=>c===' '?' ':<span className="ltr" key={i}>{c}</span>);
 export default function Collage({gravity,toggle}){
- const host=useRef(null),engine=useRef(null),initial=useRef(gravity);
+ const host=useRef(null),engine=useRef(null),dropped=useRef(gravity);
  useLayoutEffect(()=>{
-   engine.current=startScene(host.current,items,initial);
+   engine.current=startScene(host.current,items,{dropped,onChange:toggle});
    return ()=>engine.current.stop();
  },[]);
- useEffect(()=>{engine.current.toggle(gravity)},[gravity]);
  return <section className="sky" ref={host} aria-label="Ali’s floating collection">
-   <h1 aria-label="Yo! I’m Ali Anass">Yo<GravityMark gravity={gravity} toggle={toggle} engine={engine}/> I’m <br/>Ali Anass</h1>
+   <svg width="0" height="0" className="defs" aria-hidden="true"><defs>
+     <clipPath id="marble-edge"><circle cx="50" cy="50" r="50"/></clipPath>
+     <radialGradient id="marble-light" cx=".36" cy=".28" r=".82"><stop stopColor="#fff" stopOpacity=".5"/><stop offset=".22" stopColor="#fff" stopOpacity=".1"/><stop offset=".6" stopColor="#7d1300" stopOpacity="0"/><stop offset="1" stopColor="#5e0d00" stopOpacity=".5"/></radialGradient>
+   </defs></svg>
+   <h1 aria-label="Yo! I’m Ali Anass"><Letters>Yo</Letters><GravityMark gravity={gravity} engine={engine}/> <Letters>I’m</Letters> <br/><Letters>Ali Anass</Letters></h1>
    {items.map(([name,id])=><button type="button" className="relic" key={name} title={name} aria-label={'Move or throw '+name}><Token id={id}/></button>)}
    <svg className="filament" preserveAspectRatio="none">
+     <path className="aim"/>
      <path className="strand" />
      <circle cx="4" r="3.6"/><circle cx="99.65%" r="3.6"/>
+     <circle className="shock" r="0"/>
      <path className="pull" tabIndex="0" role="button" aria-label="Pluck the elastic line"/>
    </svg>
+   <button type="button" className="dot-ball" hidden title="Pull me down, then let go" aria-label="Shoot the dot back to float the collection again"><Marble/></button>
+   <span className="ball-note" aria-hidden="true"><svg viewBox="0 0 44 40" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M41 33C23 37 12 26 13 5M5 14L13 4L21 13"/></svg><span>Pull me down, let go</span></span>
  </section>;
 }
 
