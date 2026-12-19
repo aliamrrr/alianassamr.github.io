@@ -1,3 +1,4 @@
+import Gallery from '../components/Gallery';
 import { useEffect, useRef, useState } from 'react';
 import { asset } from '../utils/asset';
 import { href } from '../hooks/useRoute';
@@ -239,141 +240,149 @@ export default function Work() {
     dialog.current.showModal();
   }, [active]);
   return (
-    <section className="journey">
-      <header>
-        <h1>
-          My work<span>.</span>
-        </h1>
-        <a className="script-link" target="_blank" rel="noopener noreferrer" href={profile.resume}>
-          Full résumé
-        </a>
-      </header>
-      <div className="track">
-        <Thread />
-        {order.map((i, k) => (
-          <button
-            type="button"
-            className="stop"
-            key={i}
-            style={{
-              '--level': [70, 43, 90, 51][k],
-              '--tilt': [-5, 5, -4, 4][k] + 'deg',
-              '--time': -k * 1.35 + 's',
-              '--accent': colors[i],
-            }}
-            aria-haspopup="dialog"
-            onClick={(e) => {
-              source.current = e.currentTarget;
-              dialog.current.style.setProperty('--origin', 12.5 + k * 25 + '%');
-              setActive(i);
-            }}
+    <>
+      <Gallery />
+      <section className="journey" id="experience">
+        <header>
+          <h2>
+            Experience<span>.</span>
+          </h2>
+          <a
+            className="script-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            href={profile.resume}
           >
-            <span className="souvenir">
-              <CompanyLogo i={i} />
-            </span>
-            <span className="junction" aria-hidden="true" />
-            <span className="caption">
-              <span>{dates[i]}</span>
-              <strong>{jobs[i].name}</strong>
-              <span>{focus[i]}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-      <p className="explore">
-        <svg
-          width="23"
-          height="23"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinejoin="round"
-          aria-hidden="true"
+            Full résumé
+          </a>
+        </header>
+        <div className="track">
+          <Thread />
+          {order.map((i, k) => (
+            <button
+              type="button"
+              className="stop"
+              key={i}
+              style={{
+                '--level': [70, 43, 90, 51][k],
+                '--tilt': [-5, 5, -4, 4][k] + 'deg',
+                '--time': -k * 1.35 + 's',
+                '--accent': colors[i],
+              }}
+              aria-haspopup="dialog"
+              onClick={(e) => {
+                source.current = e.currentTarget;
+                dialog.current.style.setProperty('--origin', 12.5 + k * 25 + '%');
+                setActive(i);
+              }}
+            >
+              <span className="souvenir">
+                <CompanyLogo i={i} />
+              </span>
+              <span className="junction" aria-hidden="true" />
+              <span className="caption">
+                <span>{dates[i]}</span>
+                <strong>{jobs[i].name}</strong>
+                <span>{focus[i]}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+        <p className="explore">
+          <svg
+            width="23"
+            height="23"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 5l5 16 3-7 7-3ZM2 9H0M4 3L2 1m8 2 1-3" />
+          </svg>{' '}
+          Select a logo to explore my role.
+        </p>
+        <dialog
+          ref={dialog}
+          className="folio-sheet"
+          aria-labelledby="jobTitle"
+          onClose={() => {
+            setActive(null);
+            source.current?.focus({ preventScroll: true });
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) e.currentTarget.close();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowRight') step(-1);
+            if (e.key === 'ArrowLeft') step(1);
+          }}
         >
-          <path d="M6 5l5 16 3-7 7-3ZM2 9H0M4 3L2 1m8 2 1-3" />
-        </svg>{' '}
-        Select a logo to explore my role.
-      </p>
-      <dialog
-        ref={dialog}
-        className="folio-sheet"
-        aria-labelledby="jobTitle"
-        onClose={() => {
-          setActive(null);
-          source.current?.focus({ preventScroll: true });
-        }}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) e.currentTarget.close();
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowRight') step(-1);
-          if (e.key === 'ArrowLeft') step(1);
-        }}
-      >
-        {job && (
-          <div className="leaf" style={{ '--accent': colors[active] }}>
-            <header className="binder">
-              <button aria-label="Previous experience" onClick={() => step(1)}>
-                ←
-              </button>
-              <span>{dates[active]}</span>
-              <button aria-label="Next experience" onClick={() => step(-1)}>
-                →
-              </button>
-              <CompanyLogo i={active} />
-              <button aria-label="Close experience" onClick={() => dialog.current.close()}>
-                ×
-              </button>
-            </header>
-            <article key={job.slug} aria-live="polite">
-              <div className="proof">
-                {job.media === 'table' ? (
-                  <TableQA variant="case" />
-                ) : job.media ? (
-                  <img
-                    src={asset(job.media)}
-                    alt="Defensive lines reconstructed from match footage"
-                  />
-                ) : (
-                  <Art i={active} />
-                )}
-              </div>
-              <div className="account">
-                <h2 id="jobTitle">{job.name}</h2>
-                <h3>{job.role}</h3>
-                <p>{job.story}</p>
-                <dl>
-                  {job.facts.map(([k, v]) => (
-                    <div key={k}>
-                      <dt>{k}</dt>
-                      <dd>{v}</dd>
-                    </div>
+          {job && (
+            <div className="leaf" style={{ '--accent': colors[active] }}>
+              <header className="binder">
+                <button aria-label="Previous experience" onClick={() => step(1)}>
+                  ←
+                </button>
+                <span>{dates[active]}</span>
+                <button aria-label="Next experience" onClick={() => step(-1)}>
+                  →
+                </button>
+                <CompanyLogo i={active} />
+                <button aria-label="Close experience" onClick={() => dialog.current.close()}>
+                  ×
+                </button>
+              </header>
+              <article key={job.slug} aria-live="polite">
+                <div className="proof">
+                  {job.media === 'table' ? (
+                    <TableQA variant="case" />
+                  ) : job.media ? (
+                    <img
+                      src={asset(job.media)}
+                      alt="Defensive lines reconstructed from match footage"
+                    />
+                  ) : (
+                    <Art i={active} />
+                  )}
+                </div>
+                <div className="account">
+                  <h2 id="jobTitle">{job.name}</h2>
+                  <h3>{job.role}</h3>
+                  <p>{job.story}</p>
+                  <dl>
+                    {job.facts.map(([k, v]) => (
+                      <div key={k}>
+                        <dt>{k}</dt>
+                        <dd>{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {p.clickable && (
+                    <a className="script-link" href={href.project(job.slug)}>
+                      {job.slug === 'sopra' ? 'Explore my role' : 'Read the case study'}
+                    </a>
+                  )}
+                </div>
+                <ol className="process">
+                  {job.made.map(([id, text]) => (
+                    <li key={id}>
+                      <Symbol id={id} />
+                      <span>{text}</span>
+                    </li>
                   ))}
-                </dl>
-                {p.clickable && (
-                  <a className="script-link" href={href.project(job.slug)}>
-                    {job.slug === 'sopra' ? 'Explore my role' : 'Read the case study'}
-                  </a>
+                </ol>
+                {p.quote && (
+                  <blockquote>
+                    “{p.quote.text}”<cite>{p.quote.by}</cite>
+                  </blockquote>
                 )}
-              </div>
-              <ol className="process">
-                {job.made.map(([id, text]) => (
-                  <li key={id}>
-                    <Symbol id={id} />
-                    <span>{text}</span>
-                  </li>
-                ))}
-              </ol>
-              {p.quote && (
-                <blockquote>
-                  “{p.quote.text}”<cite>{p.quote.by}</cite>
-                </blockquote>
-              )}
-            </article>
-          </div>
-        )}
-      </dialog>
-    </section>
+              </article>
+            </div>
+          )}
+        </dialog>
+      </section>
+    </>
   );
 }

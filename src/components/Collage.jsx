@@ -90,7 +90,7 @@ export function Embedding() {
         <circle cx="107" cy="105" r="3" fill="#171819" />
         <circle cx="158" cy="55" r="5" strokeWidth="2" fill="#fff" />
       </g>
-      <g fill="#131623" fontFamily="DM Sans" fontSize="18" fontWeight="700">
+      <g fill="#131623" fontFamily="Inter Variable" fontSize="18" fontWeight="700">
         <text x="156" y="22">
           v
           <tspan dy="4" fontSize="13">

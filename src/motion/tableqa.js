@@ -41,8 +41,8 @@ const T_META = [TS['n:judge'][1], TS['n:judge'][1] + 500];
 export const TQ_REST = T_META[1] + 400;
 export const TQ_LOOP = TQ_REST + 4000;
 
-const sans = (s, w = 400) => `${w} ${s}px "DM Sans", sans-serif`;
-const mono = (s, w = 400) => `${w} ${s}px "DM Sans", sans-serif`;
+const sans = (s, w = 400) => `${w} ${s}px "Inter Variable", sans-serif`;
+const mono = (s, w = 400) => `${w} ${s}px "Geist Mono Variable", sans-serif`;
 const ph = (T, [a, b]) => clamp((T - a) / (b - a), 0, 1);
 
 function wrap(ctx, text, maxW) {

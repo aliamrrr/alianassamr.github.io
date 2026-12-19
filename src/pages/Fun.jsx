@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from 'react';
+import Preview from '../components/Preview';
+import { useState } from 'react';
 import { funItems, funFilters } from '../data/content';
 import ProjectOrbit from '../components/ProjectOrbit';
 
@@ -6,10 +7,6 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
 export default function Fun() {
   const [category, setCategory] = useState('all'),
     [popup, setPopup] = useState(null);
-  const dialog = useRef(null);
-  useEffect(() => {
-    if (popup) dialog.current?.showModal();
-  }, [popup]);
   const items = funItems.filter((it) => category === 'all' || it.categories.includes(category));
   return (
     <div className="wrap fun-zone">
@@ -61,26 +58,7 @@ export default function Fun() {
           })}
         </div>
       </div>
-      <dialog
-        ref={dialog}
-        className="folio-dialog"
-        onClose={() => setPopup(null)}
-        onClick={(e) => {
-          if (e.target === dialog.current) dialog.current.close();
-        }}
-      >
-        {popup && (
-          <div>
-            <button className="x" aria-label="Close" onClick={() => dialog.current.close()}>
-              ×
-            </button>
-            <img src={popup.src} alt={popup.title} />
-            <p>{popup.tag}</p>
-            <h2>{popup.title}</h2>
-            <p>{popup.description}</p>
-          </div>
-        )}
-      </dialog>
+      <Preview popup={popup} close={() => setPopup(null)} />
     </div>
   );
 }

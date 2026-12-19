@@ -3,8 +3,10 @@ import { BlocksAvatar } from '@winkfold/avatars/blocks';
 import { useState, useRef, useEffect, useLayoutEffect, useCallback, lazy, Suspense } from 'react';
 import { useRoute, href } from './hooks/useRoute';
 import { asset } from './utils/asset';
-import { profile, socials, getProject } from './data/content';
+import { profile, getProject } from './data/content';
 import { motion, useReducedMotion } from 'framer-motion';
+import Footer from './components/Footer';
+import PointerTrail from './components/PointerTrail';
 import About from './components/About';
 import Collage from './components/Collage';
 
@@ -20,7 +22,7 @@ const Work = lazy(() => import('./pages/Work'));
 const nav = [
   ['about', 'About Me'],
   ['fun', 'Fun'],
-  ['work', 'Work'],
+  ['work', 'Works'],
   ['contact', 'Contact'],
 ];
 const external = { target: '_blank', rel: 'noopener noreferrer' };
@@ -48,10 +50,10 @@ function NavMark({ item }) {
     />
   );
 }
-function Header({ page, ask }) {
+function Header({ page, ask, night }) {
   const home = page === 'home' || page === 'about';
   return (
-    <header className={home ? 'topline intro-nav' : 'topline'}>
+    <header className={home ? 'topline intro-nav' : night ? 'topline night' : 'topline'}>
       <a
         className="logo"
         aria-label="Ali Anass Amradouch, home"
@@ -168,72 +170,6 @@ function Avatars({ ask }) {
     </div>
   );
 }
-function Socials() {
-  return (
-    <div className="socials">
-      {socials
-        .filter((s) => s.label !== 'Email')
-        .map((s) => (
-          <a key={s.href} {...external} href={s.href}>
-            {s.label === 'Resume' ? 'Résumé' : s.label}
-          </a>
-        ))}
-    </div>
-  );
-}
-function Contact({ full }) {
-  const [status, setStatus] = useState('');
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.email);
-      setStatus('Copied!');
-    } catch {
-      setStatus(profile.email);
-    }
-    setTimeout(() => setStatus(''), 2400);
-  };
-  return (
-    <footer className={'end ' + (full ? 'full' : '')}>
-      <div className="end-center">
-        <h2>
-          Let’s talk<em>.</em>
-        </h2>
-        <a className="mail" href={'mailto:' + profile.email}>
-          {profile.email}
-        </a>
-        <button
-          onClick={copy}
-          className="copy"
-          aria-label="Copy email address"
-          title="Copy email address"
-        >
-          <svg
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <rect x="8" y="8" width="13" height="13" rx="3" />
-            <path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3" />
-          </svg>
-        </button>
-        <div className="status" role="status">
-          {status}
-        </div>
-        <Socials />
-      </div>
-      <div className="outro">
-        <a href={href.home} onClick={() => window.scrollTo(0, 0)}>
-          Ali Anass Amradouch
-        </a>
-        <a href={href.journal}>Journal</a>
-      </div>
-    </footer>
-  );
-}
 const titles = {
   home: 'AI Engineer',
   work: 'Selected work',
@@ -259,7 +195,7 @@ export default function App() {
     clear = useCallback(() => setPending(null), []);
   const [gravity, toggle] = useState(false);
   const reduce = useReducedMotion(),
-    dark = false,
+    dark = page === 'work',
     home = page === 'about' || page === 'home';
   useLayoutEffect(() => {
     document.title =
@@ -313,7 +249,9 @@ export default function App() {
     );
   return (
     <>
+      <PointerTrail />
       <Header
+        night={dark}
         page={
           page === 'project'
             ? ['rbfa', 'alten', 'sopra', 'atos'].includes(slug)
@@ -336,7 +274,7 @@ export default function App() {
         transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
       >
         <Suspense fallback={<div className="loading">Loading…</div>}>{content}</Suspense>
-        <Contact full={page === 'contact'} />
+        <Footer full={page === 'contact'} />
       </motion.main>
       {!reduce && !home && (
         <div

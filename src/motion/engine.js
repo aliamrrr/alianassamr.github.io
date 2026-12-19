@@ -411,7 +411,7 @@ function cvOverlay(ctx, sc, k, now) {
   if (s.pass && !s.pass.shot) { const a = proj(w, h, cam, s.pass.x0, s.pass.y0), b = proj(w, h, cam, s.pass.x1, s.pass.y1);
     ctx.setLineDash([4, 3]); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
     ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.ellipse(b.x, b.y, 6, 2.5, 0, 0, 7); ctx.stroke(); }
-  ctx.font = '9px "DM Sans", sans-serif'; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
+  ctx.font = '9px "Inter Variable", sans-serif'; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
   sc.boxes.forEach((bx) => {
     if (!bx) return; const isH = bx.i === s.holder, isP = bx.i === s.presser, isR = s.pass && !s.pass.shot && bx.i === s.pass.to;
     const x0 = R(bx.x - 2), y0 = R(bx.y - 2), bw = R(bx.w + 4), bh = R(bx.h + 4);
@@ -425,7 +425,7 @@ function cvOverlay(ctx, sc, k, now) {
   });
   s.trail.forEach((t, i) => { const q = proj(w, h, cam, t.x, t.y, t.h); ctx.fillStyle = `rgba(212,167,44,${.55 - i * .07})`; ctx.fillRect(R(q.x) - 1, R(q.y) - 2, 2, 2); });
   const b = sc.ball; ctx.strokeStyle = C.gold; ctx.lineWidth = 1; ctx.strokeRect(R(b.x - 5) + .5, R(b.y - 5) + .5, 10, 10);
-  ctx.font = '10px "DM Sans", sans-serif'; ctx.textBaseline = 'middle';
+  ctx.font = '10px "Inter Variable", sans-serif'; ctx.textBaseline = 'middle';
   const m = Math.floor(s.clock / 60), sec = Math.floor(s.clock % 60);
   const sb = `BEL ${s.score[0]}–${s.score[1]} ITA   ${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
   ctx.fillStyle = 'rgba(20,24,32,.85)'; ctx.fillRect(8, 8, ctx.measureText(sb).width + 14, 17); ctx.fillStyle = '#fff'; ctx.fillText(sb, 15, 17);
@@ -444,7 +444,7 @@ function trackingPanel(ctx, sc, now, defTeam) {
   ctx.save(); ctx.beginPath(); ctx.rect(x0, 0, PW, h); ctx.clip();
   ctx.fillStyle = '#12161d'; ctx.fillRect(x0, 0, PW, h); ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(x0, 0, 1, h);
   const pad = 12, mw = PW - pad * 2; if (mw < 60) { ctx.restore(); return; }
-  ctx.font = '9px "DM Sans", sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.font = '9px "Inter Variable", sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   ctx.fillStyle = '#d8dde3'; ctx.fillText('TRACKING · TOP-DOWN', x0 + pad, 14);
   ctx.fillStyle = Math.floor(now / 500) % 2 ? C.red : 'rgba(193,39,45,.35)'; ctx.fillRect(x0 + PW - pad - 5, 11.5, 5, 5);
   const mh = mw * 68 / 105, mx0 = x0 + pad, my0 = 26;
@@ -480,7 +480,7 @@ function trackingPanel(ctx, sc, now, defTeam) {
     ['block', `${TEAMS[defTeam]} ${Math.round(Math.max(...xs) - Math.min(...xs))} × ${Math.round(Math.max(...ys) - Math.min(...ys))} m`, 'rgba(212,167,44,1)'],
     ['speed', H ? `#${H.n} ${Math.hypot(H.vx, H.vy).toFixed(1)} m/s` : '—', '#ffffff'],
   ];
-  let ry = my0 + mh + 18; ctx.font = '10px "DM Sans", sans-serif';
+  let ry = my0 + mh + 18; ctx.font = '10px "Inter Variable", sans-serif';
   for (const [k, v, col] of rows) {
     if (ry > h - 8) break;
     ctx.fillStyle = '#7d8996'; ctx.textAlign = 'left'; ctx.fillText(k, x0 + pad, ry);
@@ -515,11 +515,11 @@ function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); 
 function drawCodmai(ctx, w, h, e, cache) {
   const T = e % 15000; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   const q = "Show me Pedri's heatmap for the first half, and his key passes against PSG.";
-  ctx.font = '13px "DM Sans", sans-serif'; const qw = Math.min(w - 40, ctx.measureText(q).width + 22);
+  ctx.font = '13px "Inter Variable", sans-serif'; const qw = Math.min(w - 40, ctx.measureText(q).width + 22);
   ctx.fillStyle = '#eceff1'; ctx.fillRect(w - 20 - qw, 14, qw, 28);
   ctx.save(); ctx.beginPath(); ctx.rect(w - 20 - qw, 14, qw, 28); ctx.clip(); ctx.fillStyle = C.ink; ctx.fillText(q.slice(0, Math.floor(q.length * clamp(T / 1500, 0, 1))), w - 9 - qw, 28.5); ctx.restore();
   const agents = [['planner', 'split into 2 tasks'], ['data', '1st half · Pedri #8 · 106 touches'], ['viz', 'heatmap + pass map'], ['clips', '4 key passes cut']];
-  ctx.font = '11px "DM Sans", sans-serif'; let ax = 20;
+  ctx.font = '11px "Inter Variable", sans-serif'; let ax = 20;
   agents.forEach(([a], i) => { const s0 = 1600 + i * 420; const lit = T > s0, busy = lit && T < s0 + 420; const tw = ctx.measureText(a).width + 16;
     ctx.fillStyle = busy ? C.red : lit ? '#fff' : '#f6f7f8'; ctx.strokeStyle = lit ? C.green : C.line; ctx.fillRect(ax, 52, tw, 20); ctx.strokeRect(ax + .5, 52.5, tw - 1, 19);
     ctx.fillStyle = busy ? '#fff' : lit ? C.green : C.ink3; ctx.fillText(a, ax + 8, 62.5); ax += tw + 6; });
@@ -542,7 +542,7 @@ function drawCodmai(ctx, w, h, e, cache) {
   [[0, 0, 0], [105, 0, 1], [0, 68, 3], [105, 68, 2]].forEach(([cx2, cy2, k]) => { const [qx, qy] = PX(cx2, cy2); ctx.beginPath(); ctx.arc(qx, qy, 5, k * Math.PI / 2, k * Math.PI / 2 + Math.PI / 2); ctx.stroke(); });
   const arX = px + pw / 2, arY = py - 19; ctx.fillStyle = '#c9e9c1'; ctx.strokeStyle = '#ffffff';
   ctx.fillStyle = C.ink3; ctx.fillRect(arX - 34, arY - 1.5, 60, 3); ctx.beginPath(); ctx.moveTo(arX + 36, arY); ctx.lineTo(arX + 24, arY - 7); ctx.lineTo(arX + 24, arY + 7); ctx.fill();
-  ctx.font = '10px "DM Sans", sans-serif'; ctx.fillStyle = C.ink3; ctx.textAlign = 'right'; ctx.fillText('Barça attack', arX - 42, arY + .5); ctx.textAlign = 'left';
+  ctx.font = '10px "Inter Variable", sans-serif'; ctx.fillStyle = C.ink3; ctx.textAlign = 'right'; ctx.fillText('Barça attack', arX - 42, arY + .5); ctx.textAlign = 'left';
   // key passes: dark arrows readable on the heat, assist in Moroccan green
   KEYP.forEach(([x0, y0, x1, y1, assist], i) => {
     const k = easeInOut(clamp((T - 4900 - i * 750) / 600, 0, 1)); if (k <= 0) return;
@@ -552,31 +552,31 @@ function drawCodmai(ctx, w, h, e, cache) {
     ctx.strokeStyle = col; ctx.lineWidth = assist ? 2.4 : 1.8; ctx.beginPath(); ctx.moveTo(ax0, ay0);
     for (let t2 = 1; t2 <= 28 * k; t2++) { const [qx, qy] = bez(t2 / 28); ctx.lineTo(qx, qy); } ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ax0, ay0, 7, 0, 7); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = col; ctx.font = '500 9px "DM Sans", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), ax0, ay0 + .5); ctx.textAlign = 'left';
+    ctx.fillStyle = col; ctx.font = '500 9px "Inter Variable", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), ax0, ay0 + .5); ctx.textAlign = 'left';
     if (k >= 1) {
       const [tx, ty] = bez(.95); const ang = Math.atan2(ay1 - ty, ax1 - tx);
       ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(ax1, ay1); ctx.lineTo(ax1 - Math.cos(ang - .45) * 9, ay1 - Math.sin(ang - .45) * 9); ctx.lineTo(ax1 - Math.cos(ang + .45) * 9, ay1 - Math.sin(ang + .45) * 9); ctx.fill();
-      if (assist) { sprM(ctx, TILE, R(ax1 - 6), R(ay1 - 26), 1, LANT.pal); ctx.fillStyle = C.green; ctx.font = '500 10px "DM Sans", sans-serif'; ctx.textAlign = 'right'; ctx.fillText('assist', ax1 - 10, ay1 + 14); ctx.textAlign = 'left'; }
+      if (assist) { sprM(ctx, TILE, R(ax1 - 6), R(ay1 - 26), 1, LANT.pal); ctx.fillStyle = C.green; ctx.font = '500 10px "Inter Variable", sans-serif'; ctx.textAlign = 'right'; ctx.fillText('assist', ax1 - 10, ay1 + 14); ctx.textAlign = 'left'; }
     }
   });
   ctx.globalAlpha = 1;
   const rx = px + pw + 30, rw = w - rx - 20;
   if (rw >= 130) {
     ctx.globalAlpha = easeOut(clamp((T - 3500) / 500, 0, 1));
-    ctx.fillStyle = C.ink; ctx.font = '500 16px "DM Sans", sans-serif'; ctx.fillText('Pedri', rx, py + 4);
-    ctx.fillStyle = C.ink3; ctx.font = '12px "DM Sans", sans-serif'; ctx.fillText('#8 · Barça vs PSG · 1st half', rx, py + 23);
+    ctx.fillStyle = C.ink; ctx.font = '500 16px "Inter Variable", sans-serif'; ctx.fillText('Pedri', rx, py + 4);
+    ctx.fillStyle = C.ink3; ctx.font = '12px "Inter Variable", sans-serif'; ctx.fillText('#8 · Barça vs PSG · 1st half', rx, py + 23);
     const stats = [['Touches', 106, ''], ['Passes completed', 39, '/42'], ['Key passes', 4, ''], ['Expected assists', .58, '']];
     stats.forEach(([lab, v, suf], i) => { const kk = easeOut(clamp((T - 4200 - i * 180) / 900, 0, 1)); const y = py + 52 + i * 26;
-      ctx.fillStyle = C.ink2; ctx.font = '12.5px "DM Sans", sans-serif'; ctx.fillText(lab, rx, y);
-      const val = v < 1 ? (v * kk).toFixed(2) : String(Math.round(v * kk)) + suf; ctx.fillStyle = lab === 'Key passes' ? C.red : C.ink; ctx.font = '500 13px "DM Sans", sans-serif'; ctx.textAlign = 'right'; ctx.fillText(val, rx + rw, y); ctx.textAlign = 'left';
+      ctx.fillStyle = C.ink2; ctx.font = '12.5px "Inter Variable", sans-serif'; ctx.fillText(lab, rx, y);
+      const val = v < 1 ? (v * kk).toFixed(2) : String(Math.round(v * kk)) + suf; ctx.fillStyle = lab === 'Key passes' ? C.red : C.ink; ctx.font = '500 13px "Inter Variable", sans-serif'; ctx.textAlign = 'right'; ctx.fillText(val, rx + rw, y); ctx.textAlign = 'left';
       ctx.fillStyle = C.line; ctx.fillRect(rx, y + 12, rw, 1); });
     const ly = py + 52 + 4 * 26 + 4; const lg = ctx.createLinearGradient(rx, 0, rx + rw, 0);
     lg.addColorStop(0, 'rgba(255,244,150,.6)'); lg.addColorStop(.35, 'rgba(250,232,70,.9)'); lg.addColorStop(.65, 'rgba(247,160,40,1)'); lg.addColorStop(.85, 'rgba(240,95,32,1)'); lg.addColorStop(1, 'rgba(225,45,30,1)');
-    ctx.fillStyle = lg; ctx.fillRect(rx, ly, rw, 6); ctx.fillStyle = C.ink3; ctx.font = '10px "DM Sans", sans-serif'; ctx.fillText('fewer touches', rx, ly + 17); ctx.textAlign = 'right'; ctx.fillText('more touches', rx + rw, ly + 17); ctx.textAlign = 'left';
+    ctx.fillStyle = lg; ctx.fillRect(rx, ly, rw, 6); ctx.fillStyle = C.ink3; ctx.font = '10px "Inter Variable", sans-serif'; ctx.fillText('fewer touches', rx, ly + 17); ctx.textAlign = 'right'; ctx.fillText('more touches', rx + rw, ly + 17); ctx.textAlign = 'left';
     ctx.fillText('illustrative data', rx, ly + 33);
     ctx.globalAlpha = 1;
   }
-  if (T > 8200) { let cx = px; ctx.font = '11px "DM Sans", sans-serif';
+  if (T > 8200) { let cx = px; ctx.font = '11px "Inter Variable", sans-serif';
     ['▶ 23:41  key pass 2', '▶ 38:02  assist 3'].forEach((c, i) => { const kk = clamp((T - 8200 - i * 250) / 300, 0, 1); if (!kk) return; const tw = ctx.measureText(c).width + 16;
       ctx.globalAlpha = kk; ctx.fillStyle = i ? C.green : C.ink; ctx.fillRect(cx, py + ph + 14, tw, 22); ctx.fillStyle = '#fff'; ctx.fillText(c, cx + 8, py + ph + 25.5); cx += tw + 8; ctx.globalAlpha = 1; }); }
 }

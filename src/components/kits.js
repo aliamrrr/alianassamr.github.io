@@ -101,7 +101,7 @@ function number(c,text,y,main,edge){
 }
 function name(c,col,y=262){
  c.save();c.fillStyle=col;c.textAlign='center';c.textBaseline='alphabetic';
- c.font='700 82px "DM Sans",Arial,sans-serif';
+ c.font='700 82px "Inter Variable",Arial,sans-serif';
  const text='AMRADOUCH',gap=7,widths=[...text].map(l=>c.measureText(l).width+gap),total=widths.reduce((a,b)=>a+b)-gap;
  const k=430/total;
  c.translate(C-430/2,y);c.scale(k,1.06);c.textAlign='left';
@@ -206,7 +206,7 @@ function insurance(c,front){
    c.beginPath();c.moveTo(556,0);c.lineTo(586,-148);c.lineTo(640,96);c.lineTo(668,0);c.lineTo(700,0);c.stroke();
    c.fillStyle='#ff4557';c.beginPath();c.arc(586,-176,15,0,7);c.fill();
    c.restore();
-   c.fillStyle='#fff';c.textAlign='center';c.font='700 60px "DM Sans",Arial,sans-serif';
+   c.fillStyle='#fff';c.textAlign='center';c.font='700 60px "Inter Variable",Arial,sans-serif';
    c.fillText('French Health',C,556,470);c.fillText('Insurance',C,620,470);
  }else{name(c,'#ffffff');number(c,'24',352,'#ffffff','#e4283a')}
 }
@@ -231,7 +231,7 @@ function cut(size,front,draw){
 }
 export async function paintKits(size){
  const logos=await Promise.all(kits.map(k=>k.logo?load(asset(k.logo)):null));
- await Promise.all(['700 80px "DM Sans"'].map(f=>document.fonts.load(f,'AMRADOUCH'))).catch(()=>{});
+ await Promise.all(['700 80px "Inter Variable"'].map(f=>document.fonts.load(f,'AMRADOUCH'))).catch(()=>{});
  return kits.map((k,i)=>[true,false].map(front=>cut(size,front,c=>k.paint(c,front,logos[i]))));
 }
 export const silhouette=size=>cut(size,false,c=>{c.fillStyle='#000';c.fillRect(0,0,1080,1000)});

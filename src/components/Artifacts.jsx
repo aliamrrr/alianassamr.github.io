@@ -40,7 +40,7 @@ function Loop(){
 }
 
 function Detector(){
- return <svg viewBox="0 0 448 316" role="img" aria-label="Vehicle detection illustration. Fourteen times faster inference on Jetson Nano." fontFamily="DM Sans" fill="#ecf8ff">
+ return <svg viewBox="0 0 448 316" role="img" aria-label="Vehicle detection illustration. Fourteen times faster inference on Jetson Nano." fontFamily="Inter Variable" fill="#ecf8ff">
    <rect x="2" y="2" width="444" height="312" fill="#0c253a" stroke="#68879a" strokeWidth="3"/>
    <path d="M4 48H444M4 237H444M294 48V237" stroke="#476479" fill="none"/>
    <text x="21" y="31" fontSize="18">Vehicle detection</text>
@@ -63,7 +63,7 @@ function Detector(){
     </g>)}
     <path className="edge-scan" d="M0 42H252" stroke="#65d5ff" strokeWidth="2" opacity=".62"/>
    </g>
-   <text x="310" y="152" fontSize="65" letterSpacing="-5" fontFamily="Lora" fill="#80fac5">14×</text>
+   <text x="310" y="152" fontSize="65" letterSpacing="-5" fontFamily="Geist Variable" fill="#80fac5">14×</text>
    <text x="313" y="180" fontSize="15">faster inference</text>
    <g fontSize="17"><text x="22" y="281">Jetson Nano</text><text x="203" y="281">TensorRT</text><text x="390" y="281">ITS</text></g>
    <path d="M136 275h45l-8-7m8 7-8 7M304 275h56l-8-7m8 7-8 7" fill="none" stroke="#72eecf" strokeWidth="2"/>
@@ -76,7 +76,7 @@ function Film(){
    <image href={asset('/media/rbfa-defensive-lines.jpg')} x="43" y="39" width="209" height="199" preserveAspectRatio="xMidYMid slice"/>
    {[26,257].map(x=><g key={x}>{Array.from({length:12},(_,i)=><rect key={i} x={x} y={38+i*18} width="12" height="9" rx="1.5" fill="#fff"/>)}</g>)}
    <path d="M47 48H74M47 48v25M247 48H220M247 48v25M47 228h25M47 228v-25M247 228h-25M247 228v-25" stroke="#fff" fill="none" strokeWidth="2"/>
-   <text x="60" y="248" fontFamily="DM Sans" fill="#ffda59" fontSize="9" letterSpacing="3">RBFA   ▶   24</text>
+   <text x="60" y="248" fontFamily="Inter Variable" fill="#ffda59" fontSize="9" letterSpacing="3">RBFA   ▶   24</text>
   </g>
   <g transform="rotate(10 180 140)">
     <path d="M100 121H275V253H100Z" fill="#fffffc" stroke="#cdc7b7"/>
@@ -95,7 +95,7 @@ function Report(){
   <path d="M40 43L218 8L264 229L85 263Z" fill="#2958cf" stroke="#163186" strokeWidth="2"/>
   {[3,2,1,0].map(k=><rect key={k} x="54" y="24" width="185" height="232" transform={'rotate('+(k*-4+5)+' 150 140)'} fill={'url(#'+id+')'} stroke="#bfbfb9"/>)}
   <g transform="rotate(5 150 140)">
-   <text x="70" y="59" fontSize="24" fontWeight="700" fontFamily="DM Sans" letterSpacing="-1.2">ESG Report</text>
+   <text x="70" y="59" fontSize="24" fontWeight="700" fontFamily="Inter Variable" letterSpacing="-1.2">ESG Report</text>
    <path d="M71 72H214" stroke="#275be0" strokeWidth="6"/>
    {Array.from({length:9},(_,i)=><g key={i} transform={'translate(70 '+(85+i*14)+')'}>
     {i===4&&<path d="M-3 -1h153v11H-3Z" fill="#ffe44b"/>}

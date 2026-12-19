@@ -31,8 +31,8 @@ const ph = (T, k) => clamp((T - TS[k][0]) / (TS[k][1] - TS[k][0]), 0, 1);
 const past = (T, k) => T >= TS[k][1];
 const inn = (T, k) => T >= TS[k][0] && T < TS[k][1];
 
-const sans = (s, w = 400) => `${w} ${s}px "DM Sans", sans-serif`;
-const mono = (s, w = 400) => `${w} ${s}px "DM Sans", sans-serif`;
+const sans = (s, w = 400) => `${w} ${s}px "Inter Variable", sans-serif`;
+const mono = (s, w = 400) => `${w} ${s}px "Geist Mono Variable", sans-serif`;
 const arab = (s, w = 500) => `${w} ${s}px "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma, sans-serif`;
 
 function stage(T) {
