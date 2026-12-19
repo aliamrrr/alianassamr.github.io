@@ -14,7 +14,7 @@ const links = [
   ['Up ↑', null, 'orange', 9, 3, 3],
   ['GitHub', social('GitHub'), 'ice', 15, 1, 4],
   ['Email', social('Email'), 'coral', 16, 2, 4],
-  ['Ali & co', href.avatars, 'pink', 13, 3, 3],
+  ['X', 'https://x.com/aliamrrr_', 'pink', 13, 3, 3],
   ['LinkedIn', social('LinkedIn'), 'blue', 16, 3, 4],
   ['Contact', href.contact, 'orange', 15, 4, 4],
 ];
