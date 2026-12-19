@@ -39,26 +39,36 @@ function Loop(){
  return <canvas aria-hidden="true" ref={ref} width="640" height="640"/>;
 }
 
-function Card(){
- const id=useId().replace(/:/g,'');
- return <svg viewBox="0 0 300 285" aria-hidden="true">
-  <defs>
-   <linearGradient id={id} x2=".95" y2=".38"><stop stopColor="#0d5549"/><stop offset=".22" stopColor="#168861"/><stop offset=".74" stopColor="#066d51"/><stop offset="1" stopColor="#0c4c43"/></linearGradient>
-   <linearGradient id={id+'c'} x2=".92" y2=".7"><stop stopColor="#a3762f"/><stop offset=".5" stopColor="#fff5aa"/><stop offset=".85" stopColor="#cb9030"/><stop offset="1" stopColor="#fce2a4"/></linearGradient>
-  </defs>
-  <rect x="14" y="58" width="270" height="174" rx="12" fill="#10372c"/>
-  <rect x="14" y="54" width="270" height="174" rx="12" fill={'url(#'+id+')'} stroke="#74bea1" strokeWidth="1.5"/>
-  {Array.from({length:29},(_,i)=><path key={i} d={'M15 '+(100+i*3.4)+'q58 '+(-45+i*2)+' 136 0T283 '+(110+i*3.4)} fill="none" stroke="#c0eb9c" opacity=".29" strokeWidth=".8"/>)}
-  <path d="M25 67H273V91H25Z" fill="#f3d64e"/>
-  <text x="34" y="84" fontFamily="DM Sans" fontSize="14" fontWeight="700" fill="#104135">Assurance Maladie</text>
-  <path d="M229 106v45m-23-23h46" stroke="white" strokeWidth="15"/>
-  <rect x="36" y="113" width="54" height="41" rx="6" fill={'url(#'+id+'c)'} stroke="#9d7538"/>
-  <path d="M54 114v10l-4 5H36m53 0H76l-4-5v-10M36 140h14l4 4v10m36-14H76l-4 4v10M50 129v11m26 0v-11m-22-5h18v20H54Z" fill="none" stroke="#805525"/>
-  <path d="M34 185h58l9-13 9 23 10-11h23l6-6 7 11 7-5h31l11-19 9 34 8-15h45" fill="none" stroke="#FFF9D1" strokeWidth="3.3"/>
-  <path d="M184 201Q170 171 207 161C239 154 243 202 209 206Q179 211 181 186" fill="none" stroke="#ff7451" strokeWidth="4"/>
+function Detector(){
+ return <svg viewBox="0 0 448 316" role="img" aria-label="Vehicle detection illustration. Fourteen times faster inference on Jetson Nano." fontFamily="DM Sans" fill="#ecf8ff">
+   <rect x="2" y="2" width="444" height="312" fill="#0c253a" stroke="#68879a" strokeWidth="3"/>
+   <path d="M4 48H444M4 237H444M294 48V237" stroke="#476479" fill="none"/>
+   <text x="21" y="31" fontSize="18">Vehicle detection</text>
+   <image href={asset('/atos-blue.png')} x="357" y="12" width="68" height="23"/>
+   <g transform="translate(22 60)">
+    <path d="M0 6H252V165H0Z" fill="#203d52"/>
+    <path d="M0 14H252M0 157H252" stroke="#d3dddb" strokeWidth="2"/>
+    <path d="M0 85H252" stroke="#d3dddb" strokeWidth="2" strokeDasharray="22 12"/>
+    {[[123,51,'#ffb04c'],[68,120,'#ddeef5']].map(([x,y,c],i)=><g key={x} transform={`translate(${x} ${y})`}>
+      <g transform={i?'rotate(180)':''}>
+       <path d="M-25 -14H23Q37 -14 37 -6V11Q37 17 20 17H-26Q-33 17-33 9V-7Z" fill="#101d2c"/>
+       <rect x="-35" y="-16" width="70" height="30" rx="8" fill={c}/>
+       <path d="M-25 -11Q-29 -1-25 9L-17 7V-9ZM12 -10V8L21 11Q26 -1 21 -13Z" fill="#102535"/>
+       <path d="M-16 -13H10V-10H-16ZM-16 8H10V11H-16Z" fill="#486276"/>
+       <path d="M31 -10v5M31 4v5" stroke="white" strokeWidth="4"/>
+       <path d="M-32 -11v5m0 9v5" stroke="#ed5636" strokeWidth="3"/>
+      </g>
+      <rect x="-43" y="-23" width="86" height="46" stroke="#79fac0" strokeWidth="1.5" fill="none"/>
+      <path d="M-43-13v-10h10m66 0h10v10m0 26v10h-10m-66 0h-10V13" fill="none" stroke="#79fac0" strokeWidth="3"/>
+    </g>)}
+    <path className="edge-scan" d="M0 42H252" stroke="#65d5ff" strokeWidth="2" opacity=".62"/>
+   </g>
+   <text x="310" y="152" fontSize="65" letterSpacing="-5" fontFamily="Lora" fill="#80fac5">14×</text>
+   <text x="313" y="180" fontSize="15">faster inference</text>
+   <g fontSize="17"><text x="22" y="281">Jetson Nano</text><text x="203" y="281">TensorRT</text><text x="390" y="281">ITS</text></g>
+   <path d="M136 275h45l-8-7m8 7-8 7M304 275h56l-8-7m8 7-8 7" fill="none" stroke="#72eecf" strokeWidth="2"/>
  </svg>
 }
-
 function Film(){
  return <svg viewBox="0 0 300 285" aria-hidden="true">
   <g transform="rotate(-13 150 140)">
@@ -106,6 +116,6 @@ function Report(){
  </svg>
 }
 const Art=memo(function Art({i}){
- return [<Loop/>,<Report/>,<Film/>,<Card/>][i];
+ return [<Loop/>,<Report/>,<Film/>,<Detector/>][i];
 });
 export default Art;

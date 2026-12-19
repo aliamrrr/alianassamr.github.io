@@ -11,7 +11,6 @@ He speaks 4 languages: Arabic (native), French (bilingual), English (C1), Spanis
 - LinkedIn: https://www.linkedin.com/in/ali-anass-amradouch-321567255/
 - GitHub: https://github.com/aliamrrr
 - Location: Nantes, France
-- Football & AI content: https://www.linkedin.com/company/ali-decodes/
 
 ---
 
@@ -38,12 +37,10 @@ End-of-studies internship on the Cobot-Greenwashing project: a conversational ag
 - Main takeaway: the method mattered more than model size; a small open model with the right pipeline gets close to a much larger closed one
 - The detailed results are internal to ALTEN: if asked for exact scores or numbers, say Ali keeps them private and give the high-level picture instead
 
-### Software Engineer / Data Analyst — French Health Insurance (Sept – Dec 2024, Remote)
-A mission-critical government project with high visibility:
-- Led a team of 4 engineers building a full-stack fraud detection interface
-- Designed the database architecture, backend API, and frontend dashboard
-- Built Business Intelligence dashboards for healthcare fraud analysis
-- Presented the final product at Palais des Congrès de Paris to the French Ministry of Health — exceptional visibility for a student project
+### AI Engineer Intern — Atos (June – September 2024, four months on-site in Bordeaux, Nouvelle-Aquitaine, France)
+- Implemented and integrated a deep learning model for vehicle detection on an NVIDIA Jetson Nano.
+- Sent detections to an Intelligent Transport System (ITS) in real time.
+- Optimized inference using TensorRT. Precision calibration and changes to the model architecture made inference 14 times faster.
 
 ### AI Research Intern — Royal Belgian Football Association / RBFA (Dec 2024 – Mar 2025, Remote)
 The RBFA is the national football federation of Belgium. Managed by Max Goldsmith (Analytics at Just Eat Takeaway).
@@ -101,7 +98,6 @@ Docker, Kubernetes, OpenShift (enterprise Kubernetes), FastAPI (ML model serving
 - **3+ Production AI Apps** shipped across fintech, sports analytics & enterprise consulting
 - **#2 at FC Barcelona Hackathon** — out of 3,000 participants worldwide, placed 2nd
 - **3× International Hackathon Wins** — including competitions organized by Huawei, Airbus, and FC Barcelona
-- **Research presented at Palais des Congrès de Paris** — to the French Ministry of Health as part of a healthcare fraud detection project
 - **GPA 3.92/4** at IMT Atlantique — consistently top of his cohort
 
 ---
@@ -128,7 +124,6 @@ Ali is deeply passionate about football — not just as a fan but as an analyst.
 - Set-piece optimization through data
 - Tactical pattern recognition using ML
 
-He runs a LinkedIn page called "Ali Decodes" dedicated to AI applications in football: https://www.linkedin.com/company/ali-decodes/
 
 ### Other Interests
 Competitive football player, fishing, tennis, tech talks & AI research
@@ -153,7 +148,6 @@ Based on direct manager feedback:
 - **CodmAI — 2nd out of 3,000 applicants at the Barça Innovation Hub hackathon (#MoreThanAHack)**, organised by FC Barcelona's Barça Innovation Hub and Metrica Sports, final presented at Talent Arena in Barcelona. CodmAI is a multi-agent platform that turns football data into instant tactical insights: ask anything in natural language and get automated analysis with charts, reports and video clips. Team: Abderrahim Abdellaoui, Brahim Anfoud, Adam Rochdi, Bilal Aidi.
 - **Taible — Mistral AI Worldwide Hackathon** (1,000+ engineers across 7 cities): a tactical drill builder where coaches describe a setup in natural language and get an animated pitch with a narrated voiceover (voice by ElevenLabs), tactical overlays, and video export.
 - **Next Radio — Paris AI Hackathon**, built with Adnane El Yazid: a radio channel fully run by AI agents (media generation, web search, scripts, audio).
-- **OpenBootroom** (published via Ali Decodes): open-source AI skills for football, installable in Claude Code, Codex, GitHub Copilot or Cursor. Day 1: skills for SkillCorner data analysis and football intelligence (analysts, coaches, recruitment, performance and data teams). Day 2: youth football coaching — training-session reports (HTML/PDF) from notes, player observation reports from text or images, training-video review, development progressions. The skills ask one question at a time and adapt to the coach's context and methodology. Episode #1 analysed Sydney FC 4–1 Adelaide United with SkillCorner data: data audit, Q&A, confirmed brief, passing networks and shot maps for both teams, a PDF report uploaded to Google Drive, and a reusable pipeline.
 - **World Cup 2026 sentiment analysis**: measured French public sentiment about Les Bleus players across the tournament (e.g. Mbappé's sentiment with Real Madrid vs with the national team; impact on the pitch vs public sentiment). Praised publicly by Bruno Maillot, Managing Director of the Practice AI & Smart Operations at Sopra Steria Next.
 - **Zoo Ops** (side project, https://github.com/aliamrrr/zoo-ops): Ali’s Python coding game teaches ten backend design patterns by having the player run a zoo. Implementing code wakes keepers and changes how the simulation behaves. Three modes cover guided exercises, FastAPI tickets and distributed systems. Portfolio page #/work/zoo-ops.
 - **CatchBall — RL × robotics** (Ali's first reinforcement learning × robotics side project): a simulated humanoid robot learning to catch a ball. 4,096 robots train in parallel through five levels (drop, lob, medium, fast, expert) with asymmetric actor-critic PPO (the actor sees noisy, delayed ball positions; the critic sees exact physics during training). Rewards: +50 catch, +2 per step held, +100 per second held, −10 ball on the ground, −30 fall. The first policies exploited the reward (reward hacking) until it was tightened. For vision, a single pixels-to-actions network reached only 1%, so Ali separated seeing from acting: a CNN ball detector trained on ~38M simulator images with free labels finds 99.2% of visible balls with 2.0 cm 3D error and feeds the frozen teacher policy; then a camera-only student learns from the teacher's corrections. Weighted catch rate: teacher 64.9%, camera + detector chain 64.3%, camera-only student v3 59.1% (v2: 1.0%); under 1% falls. Part 3 added a world model: TD-MPC2 learns the dynamics in latent space (no images) and Dream-MPC plans in it every step (propose, imagine, improve with gradients inside a trust region, act). The policy learned in the model reached 58.9% after ~200M steps for $3.38 of GPU, but planning on top did not help (58-60% with small corrections, 27.5% unbounded) because the planner exploits the model's errors. Lessons: the reward is the law; split seeing from acting; don't trust your model too much.
@@ -170,7 +164,7 @@ Based on direct manager feedback:
 A: Ali is currently working at Sopra Steria Next as an AI Engineer. He is focused on his current role and not actively seeking new positions, but is always open to interesting conversations about AI, data science, and football analytics.
 
 **Q: What type of projects has Ali worked on?**
-A: Production AI apps (RAG pipelines, semantic search, RFP analysis), computer vision for sports analytics (player tracking, phase segmentation for RBFA), Text2SQL systems for enterprise data, fraud detection for French government healthcare, and LLM fine-tuning research.
+A: Production AI apps (RAG pipelines, semantic search, RFP analysis), computer vision for sports analytics (player tracking, phase segmentation for RBFA), Text2SQL systems for enterprise data, embedded vehicle detection at Atos, and LLM fine-tuning research.
 
 **Q: What is Ali's strongest technical area?**
 A: Python-based AI/ML engineering, specifically RAG pipelines, LLM fine-tuning (GRPO/RL), and deploying production-grade AI systems. He also has strong computer vision skills from his RBFA work.

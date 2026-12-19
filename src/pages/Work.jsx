@@ -19,10 +19,10 @@ const symbols={
  player:<><path d="M7 15V7h8M33 7h8v8M41 33v8h-8M15 41H7v-8M24 20v10M24 30l-5 8M24 30l5 8M16 24h16"/>{dot(24,14,4)}</>,
  line:<><path d="M7 31L18 26L30 27L41 32"/><path d="M7 14h34" strokeDasharray="4 5"/>{dot(7,31)}{dot(18,26)}{dot(30,27)}{dot(41,32)}</>,
  board:<path d="M6 7h36v27H6zM15 43l5-9M33 43l-5-9M12 14l6 6M18 14l-6 6M17 28c9 0 8-11 17-11M30 13l4 4-4 4"/>,
- base:<><ellipse cx="24" cy="11" rx="15" ry="5.5"/><path d="M9 11v26c0 3 6.7 5.5 15 5.5s15-2.5 15-5.5V11M9 24c0 3 6.7 5.5 15 5.5s15-2.5 15-5.5"/></>,
- api:<><path d="M18 7c-8 0-2 14-10 17 8 3 2 17 10 17M30 7c8 0 2 14 10 17-8 3-2 17-10 17"/>{dot(24,24)}</>,
- bars:<path d="M5 41h38M10 41V28h7v13M21 41V17h7v24M32 41V8h7v33"/>,
- odd:<>{[[9,11],[20,9],[10,24],[21,23],[9,37],[22,38],[36,38],[39,10]].map(([x,y])=><circle key={x+'-'+y} cx={x} cy={y} r="2.6"/>)}{dot(34,24,3.4)}<circle cx="34" cy="24" r="9"/></>
+ detect:<><path d="M5 15V6h10M33 6h10v9M5 33v9h10M43 33v9H33M11 30v-7l5-9h16l5 9v7zM11 23h26M15 30v4m18-4v4"/>{dot(16,26,1.5)}{dot(32,26,1.5)}</>,
+ nano:<><rect x="10" y="10" width="28" height="28"/><path d="M17 17H31V31H17Z"/>{[16,24,32].map(x=><path key={x} d={`M${x} 4v6m0 28v6M4 ${x}h6m28 0h6`}/>)}</>,
+ fast:<><path d="M6 36a20 20 0 1 1 36 0ZM24 29l11-12M10 19l3 2M24 10v4M14 13l3 4"/>{dot(24,29,3.8)}</>,
+ relay:<><path d="M17 32a11 11 0 0 1 0-16M31 16a11 11 0 0 1 0 16M11 38a19 19 0 0 1 0-28M37 10a19 19 0 0 1 0 28M24 24v18"/>{dot(24,24,4)}</>
 };
 const Symbol=({id})=><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{symbols[id]}</svg>;
 
@@ -39,21 +39,21 @@ const jobs=[
   role:'AI Research Intern, computer vision',facts:[['When','December 2024 to March 2025'],['Where','Remote'],['With','Max Goldsmith']],
   story:'I used computer vision to reconstruct defensive lines from match footage. The Belgian national team’s staff used these visuals to prepare for matches.',
   made:[['film','Take match footage'],['player','Find the players'],['line','Draw the defensive line'],['board','Prepare the next match']],media:'/media/rbfa-tactical-frame.jpg'},
- {slug:'health-insurance',name:'French Health Insurance',date:'2024',
-  role:'Software Engineer & Team Lead',facts:[['When','September to December 2024'],['Where','Remote'],['Team','Four engineers']],
-  story:'I led a team of four building a tool that helps health insurance analysts spot fraud. We presented it to the French Ministry of Health in Paris.',
-  made:[['base','Design the database'],['api','Build the API'],['bars','Build the dashboard'],['odd','Spot the odd claim']]}
+ {slug:'atos',name:'Atos',date:'2024',
+  role:'AI Engineer Intern',facts:[['When','June – September 2024 · 4 months'],['Where','Bordeaux, Nouvelle-Aquitaine, France'],['Mode','On-site']],
+  story:'I built and integrated a vehicle detection model on a Jetson Nano, sending detections to an Intelligent Transport System in real time. With TensorRT, precision calibration and changes to the model architecture, I made inference 14× faster.',
+  made:[['detect','Detect vehicles'],['nano','Run on Jetson Nano'],['fast','Optimize with TensorRT'],['relay','Send data to the ITS']]}
 ];
 
 
 
-const logos=['/sopra steria next logo.png','/alten logo.svg','/rbfa logo.png','/assurance-maladie.svg'];
+const logos=['/sopra steria next logo.png','/alten logo.svg','/rbfa logo.png','/atos-blue.png'];
 function CompanyLogo({i}){
  return <img className={'brand-art mark-'+i} src={asset(logos[i])} alt="" draggable="false"/>;
 }
-const dates=['Oct 2025 – Now','Apr – Sep 2025','Dec 2024 – Mar 2025','Sep – Dec 2024'];
-const focus=['AI agents','Language models','Computer vision','Software engineering'];
-const colors=['#f6531b','#255bcf','#b12f37','#0c419a'];
+const dates=['Oct 2025 – Now','Apr – Sep 2025','Dec 2024 – Mar 2025','Jun – Sep 2024'];
+const focus=['AI agents','Language models','Computer vision','Embedded AI'];
+const colors=['#f6531b','#255bcf','#b12f37','#068fe9'];
 const order=[3,2,1,0];
 const curve='M-10 87 C68 40 95 70 150 70C215 70 288 132 320 79C343 33 267 37 301 78C337 126 391 43 450 43C561 43 582 135 750 90C828 69 863 29 906 70C942 108 871 123 887 75C898 42 1001 51 1050 51C1115 51 1161 78 1210 34';
 function Thread(){

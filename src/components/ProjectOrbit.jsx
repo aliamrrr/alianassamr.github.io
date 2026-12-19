@@ -3,10 +3,10 @@ import {useReducedMotion} from 'framer-motion';
 import {funItems} from '../data/content';
 
 const hues = ['#b64822','#235ec4','#34733e','#8050b4'];
-const short = {'This portfolio + AliLLM':'AliLLM','Mbappé sentiment':'Mbappé','RL × robotics':'CatchBall','OpenBootroom, Ep. 1':'OpenBootroom','Huawei Tech Arena':'Huawei','Airbus Digital Challenge':'Airbus'};
+const short = {'This portfolio + AliLLM':'AliLLM','Mbappé sentiment':'Mbappé','RL × robotics':'CatchBall','Huawei Tech Arena':'Huawei','Airbus Digital Challenge':'Airbus'};
 const names = funItems.map(item=>short[item.title]||item.title);
 // Alternate photography and interfaces as they cross the foreground.
-const order = ['Zoo Ops','RL × robotics','Airbus Digital Challenge','CodmAI','Mbappé sentiment','Huawei Tech Arena','This portfolio + AliLLM','Taible','Next Radio','OpenBootroom, Ep. 1','Sma3ni'];
+const order = ['Zoo Ops','RL × robotics','Airbus Digital Challenge','CodmAI','Mbappé sentiment','Huawei Tech Arena','This portfolio + AliLLM','Taible','Next Radio','Sma3ni'];
 const reel = funItems.map((_,i)=>i).sort((a,b)=>order.indexOf(funItems[a].title)-order.indexOf(funItems[b].title));
 const marks = { 'Zoo Ops':0, CodmAI:1, Taible:3 };
 function Flag({label,hue}){

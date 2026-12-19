@@ -134,7 +134,7 @@ export default function App(){
  else if(page==='journal')content=<div className="case wrap"><Journal/></div>;
  else if(page!=='contact')content=<div className="missing"><Face id="panenka"/><h1>Offside!</h1><a href={href.home} className="round-btn">Back home</a></div>;
  return <>
-  <Header page={page==='project'?(['rbfa','alten','sopra','health-insurance'].includes(slug)?'work':'fun'):page} ask={ask}/>
+  <Header page={page==='project'?(['rbfa','alten','sopra','atos'].includes(slug)?'work':'fun'):page} ask={ask}/>
   <SelectionAsk onAsk={text=>{setPending(text);ask()}}/>
   <motion.main key={home?'home':route.key} initial={reduce||home?false:{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.44,ease:[.22,1,.36,1]}}>
    <Suspense fallback={<div className="loading">Loading…</div>}>{content}</Suspense>

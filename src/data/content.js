@@ -17,8 +17,6 @@ export const profile = {
 
 const LINKS = {
   linkedin: 'https://www.linkedin.com/in/ali-anass-amradouch-321567255/',
-  aliDecodes: 'https://www.linkedin.com/company/ali-decodes/',
-  openBootroom: 'https://lnkd.in/ejDBZEAi',
   codmai: 'https://lnkd.in/eMS8sEqD',
 };
 
@@ -26,7 +24,6 @@ export const socials = [
   { label: 'LinkedIn', href: LINKS.linkedin, cursor: 'linkedin' },
   { label: 'Email', href: `mailto:${profile.email}`, cursor: 'email' },
   { label: 'GitHub', href: 'https://github.com/aliamrrr', cursor: 'github' },
-  { label: 'Ali Decodes', href: LINKS.aliDecodes, cursor: 'linkedin' },
   { label: 'Resume', href: profile.resume, cursor: 'resume' },
 ];
 
@@ -118,62 +115,15 @@ export const projects = [
     link: { href: LINKS.codmai, label: 'More about the solution' },
   },
   {
-    slug: 'openbootroom',
-    title: 'OpenBootroom',
-    tag: 'Open source 2026',
-    heading: 'AI skills for football analysts and coaches',
-    role: 'Creator',
-    timeline: '2026',
-    team: [],
-    skills: ['Agent skills', 'Football data', 'Open source'],
-    media: { src: asset('/media/openbootroom-passing-network.jpg'), ratio: '600 / 333' },
+    slug: 'atos', title: 'Atos', tag: 'Embedded AI',
+    heading: 'Vehicle detection on a Jetson Nano',
+    role: 'AI Engineer Intern', timeline: 'June – September 2024',
+    meta: [['Company','Atos'],['Role','AI Engineer Intern'],['Location','Bordeaux, France · On-site'],['Dates','June – September 2024']],
     clickable: true,
-    ctx: 'ball',
-    summary:
-      'OpenBootroom is a set of open-source AI skills for football, published through Ali Decodes. You install them in Claude Code, Codex, GitHub Copilot or Cursor, and they guide you from raw data or notes to a finished report, asking one question at a time and following your own methodology.',
+    summary: 'During my four-month internship at Atos in Bordeaux, I integrated a deep learning model into a real-time transport system.',
     sections: [
-      { title: 'Day 1: SkillCorner analysis', body: ['Skills for analysts, coaches, recruitment, performance and data teams working with SkillCorner data.'] },
-      { title: 'Day 2: Youth coaching', bullets: [
-        'Turn coaching notes into training-session reports (HTML / PDF).',
-        'Generate player observation reports from text or images.',
-        'Review training videos and build development progressions.',
-      ] },
-      { title: 'Episode 1: Sydney FC 4-1 Adelaide United', bullets: [
-        'Audit and parse the SkillCorner data, then clarify needs through short Q&A.',
-        'A step-by-step brief, confirmed before anything changes.',
-        'Passing networks and shot maps for both teams, with analysis.',
-        'A PDF report uploaded to Google Drive, and a pipeline you can rerun on the next match.',
-      ] },
-      { title: 'Next', body: ['More data providers, video analysis, and scheduled Google Drive data that turns into automatic reports.'] },
-    ],
-    gallery: [
-      { src: asset('/media/ali-decodes-post.jpg'), ratio: '617 / 510', caption: 'Episode 1 as published on Ali Decodes: passing networks for Sydney FC and Adelaide United.' },
-    ],
-    link: { href: LINKS.openBootroom, label: 'Install OpenBootroom' },
-  },
-  {
-    slug: 'health-insurance',
-    title: 'French Health Insurance',
-    tag: 'Shipped 2024',
-    heading: 'A fraud-detection platform, presented to the Ministry of Health',
-    role: 'Software Engineer & Team Lead',
-    timeline: 'Sept to Dec 2024',
-    team: ['Team of 4 engineers'],
-    skills: ['Full-stack', 'Data Engineering', 'Business Intelligence'],
-    media: { src: null, ratio: '16 / 10' },
-    clickable: false, // no visuals yet: kept out of Work and of the Next-project loop
-    summary:
-      'I led a team of four engineers building a full-stack tool that helps analysts spot healthcare fraud.',
-    sections: [
-      { title: 'What we built', bullets: [
-        'The database, the backend API and the frontend dashboard.',
-        'Business-intelligence dashboards for healthcare fraud analysis.',
-      ] },
-      { title: 'Outcome', body: ['We presented the final product at the Palais des Congrès de Paris, to representatives of the French Ministry of Health.'] },
-    ],
-    gallery: [
-      { src: null, ratio: '16 / 10', hint: 'Photo from the Palais des Congrès presentation', caption: 'Palais des Congrès de Paris.' },
-      { src: null, ratio: '16 / 10', hint: 'Architecture diagram (database → API → dashboard)', caption: 'System overview.' },
+      { title: 'On the device', body: ['The model ran on an NVIDIA Jetson Nano. It detected vehicles and sent the detections to an Intelligent Transport System (ITS) in real time.'] },
+      { title: '14× faster inference', body: ['I used TensorRT to optimize inference on the Nano. Calibrating numerical precision and modifying the model architecture made inference 14 times faster.'] },
     ],
   },
   {
@@ -371,8 +321,6 @@ export const funItems = [
     categories: ['football', 'side project'], src: asset('/media/mbappe-sentiment.jpg'), ratio: 1280 / 657, ctx: 'ball' },
   { title: 'RL × robotics', description: 'Teaching a humanoid to catch, with RL', tag: 'CatchBall · first robotics side project',
     categories: ['side project'], src: asset('/media/catchball-loop.mp4'), type: 'video', poster: asset('/media/catchball-poster.jpg'), ratio: 16 / 9, href: '#/work/catchball', cursor: 'case-study' },
-  { title: 'OpenBootroom, Ep. 1', description: 'Passing networks & shot maps from SkillCorner data', tag: 'Ali Decodes',
-    categories: ['football', 'agents'], src: asset('/media/openbootroom-passing-network.jpg'), ratio: 600 / 333, href: '#/work/openbootroom', cursor: 'case-study', ctx: 'ball' },
   { title: 'Huawei Tech Arena', description: 'AI for audio', tag: 'Outstanding Award @ Huawei Tech Arena, Munich',
     categories: ['hackathon'], src: asset('/media/huawei-tech-arena.jpg'), ratio: 788 / 528 },
   { title: 'Airbus Digital Challenge', description: 'NLP for informal aerospace data', tag: 'Winner @ Airbus Digital Challenge',
@@ -384,7 +332,7 @@ export const roles = [
   { date: 'Now', company: 'Sopra Steria Next', url: 'https://www.soprasteria.com', title: 'AI Engineer, GenAI & agentic systems' },
   { date: '2025', company: 'ALTEN R&D Innovation Lab', url: 'https://www.alten.com', title: 'AI Research Intern, LLMs over tables' },
   { date: '2025', company: 'Royal Belgian Football Association', url: 'https://www.rbfa.be', title: 'AI Research Intern' },
-  { date: '2024', company: 'French Health Insurance', title: 'Software Engineer & Team Lead' },
+  { date: '2024', company: 'Atos', title: 'AI Engineer Intern', url: 'https://atos.net/' },
 ];
 
 export const aboutPhotos = [

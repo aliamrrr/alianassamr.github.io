@@ -1,3 +1,4 @@
+import Art from '../components/Artifacts';
 import {useState} from 'react';
 import {asset} from '../utils/asset';
 import AssetSlot from '../components/AssetSlot';
@@ -27,7 +28,7 @@ function ZooPreview({project}){
 
 export default function Project({ slug }) {
   const p = getProject(slug);
-  const professional=s=>['rbfa','alten','sopra','health-insurance'].includes(s);
+  const professional=s=>['rbfa','alten','sopra','atos'].includes(s);
   const work=professional(slug);
 
   if (!p.clickable) {
@@ -59,7 +60,7 @@ export default function Project({ slug }) {
         </>}
       </div>
 
-      {p.slug === 'zoo-ops' ? <ZooPreview project={p}/> : p.live === 'tables' || p.live === 'sma3ni' ? (
+      {p.slug === 'atos' ? <figure className="edge-case"><Art i={3}/><figcaption>Illustration of the vehicle detection pipeline at Atos.</figcaption></figure> : p.slug === 'zoo-ops' ? <ZooPreview project={p}/> : p.live === 'tables' || p.live === 'sma3ni' ? (
         <figure className="live-block hero">
           {p.live === 'tables' ? <TableQA variant="case" /> : <Sma3niDemo variant="case" />}
           {p.liveCaption && <figcaption className="figcap">{p.liveCaption}</figcaption>}

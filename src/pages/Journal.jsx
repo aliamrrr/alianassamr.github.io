@@ -61,7 +61,7 @@ export default function Journal() {
   const finished = st.step >= STEPS.length;
   const stepLabel = finished ? 'end of sequence' : `token ${st.step + 1}/${STEPS.length}`;
   const ext = { target: '_blank', rel: 'noopener noreferrer' };
-  const follow = socials.filter((s) => s.label === 'Ali Decodes' || s.label === 'LinkedIn');
+  const follow = socials.filter((s) => s.label === 'LinkedIn');
 
   return (
     <div className="notes">

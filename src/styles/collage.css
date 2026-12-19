@@ -476,3 +476,12 @@ body:has(.folio-sheet[open]){overflow:hidden}
 }
 
 .fun-zone .folio-dialog:has(img[src$="portfolio-floating.webp"])>div{padding-top:58px}
+
+.souvenir .mark-3{width:80%}
+.edge-case{max-width:760px;margin:0 auto 2.5em}
+.edge-case svg{width:100%;display:block}
+.edge-case figcaption{color:#525654;font-size:15px;margin-top:.7em}
+@media(prefers-reduced-motion:no-preference){
+ .edge-scan{animation:edge-pass 4.1s ease-in-out infinite}
+ @keyframes edge-pass{0%,100%{translate:0 -38px;opacity:0}15%,80%{opacity:.72}95%{translate:0 118px;opacity:0}}
+}

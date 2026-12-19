@@ -1,10 +1,8 @@
 import { motion } from 'framer-motion';
 import AssetSlot from '../components/AssetSlot';
-import { aboutPhotos, profile, roles, socials } from '../data/content';
+import { aboutPhotos, profile, roles } from '../data/content';
 import { href } from '../hooks/useRoute';
 import { useChatSqueeze } from '../hooks/useBreakpoint';
-
-const aliDecodes = socials.find((s) => s.label === 'Ali Decodes');
 
 const fade = (delay) => ({
   initial: { opacity: 0, filter: 'blur(2px)' },
@@ -25,9 +23,7 @@ export default function About({ chatOpen }) {
             I spend most of my time around the model: the harness, the evals, and what happens after the demo.
           </p>
           <p>
-            Outside of work, I decode football with data at{' '}
-            <a href={aliDecodes.href} target="_blank" rel="noopener noreferrer" data-cursor="linkedin">Ali Decodes</a>,
-            build things at <a href={href.fun}>hackathons</a>, and cheer loudly for Morocco.
+            Outside of work, I build things at <a href={href.fun}>hackathons</a> and cheer loudly for Morocco.
           </p>
           <p>
             Always up for a conversation about agents, football analytics, or both.{' '}
