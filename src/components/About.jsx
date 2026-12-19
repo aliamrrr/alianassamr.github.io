@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {asset} from '../utils/asset';
+import PixelPaper from './PixelPaper';
 import {Token} from './Collage';
 
 const intro={title:'A bit about me',photo:'portrait.jpg',alt:'Ali Anass Amradouch',
@@ -21,7 +22,7 @@ export default function About(){
  const active=over??pin,item=memories[active]??intro;
  return <section className="keepsakes" tabIndex="-1" id="about" aria-label="About me">
   <div className="paperboard">
-    {[0,1,2,3].map(i=><i className={'pin pin'+i} key={i} aria-hidden="true"/>)}
+    <PixelPaper/>
     <div className="memory" aria-live="polite">
      <div key={active} className="snapshot">{item.photo?<img alt={item.alt} loading="lazy" src={asset('/media/'+item.photo)}/>:<Token id={item.token}/>}</div>
      <div className="personal" key={item.title}>
