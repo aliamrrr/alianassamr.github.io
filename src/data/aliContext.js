@@ -17,11 +17,7 @@ He speaks 4 languages: Arabic (native), French (bilingual), English (C1), Spanis
 ## Current Position
 
 ### AI Engineer — Sopra Steria Next (Oct 2025 – Present, Nantes)
-Sopra Steria Next is a leading European tech consulting firm. Ali works as an AI Engineer contributing to enterprise-grade AI projects:
-- Contributed to the framing of AI use cases across generative AI, speech-to-text, and observability
-- Developed AI solutions and components within enterprise environments
-- Supported the industrialization of AI use cases, from POC to production-ready solutions
-- Currently focused on AI evals & monitoring: measuring, monitoring and improving the quality of LLM and agent systems in production
+Ali helps clients evaluate LLM responses using Ragas. He monitors AI platforms with Grafana, focusing on observability and usage alerts. He also builds AI automations for clients’ business workflows.
 
 ---
 
@@ -143,7 +139,7 @@ Based on direct manager feedback:
 
 ## Recent Activity & Side Projects (2026, from Ali's LinkedIn)
 
-- **Focus**: GenAI & agentic systems at Sopra Steria Next, in the AI x SmartOps team (Practice AI & Smart Operations).
+- **Focus**: LLM evaluation with Ragas, AI platform monitoring and usage alerts with Grafana, and AI automation for client business workflows at Sopra Steria Next, in the AI x SmartOps team (Practice AI & Smart Operations).
 - **Certifications**: Claude Certified Developer (Anthropic), Claude Certified Associate (Anthropic), and AWS Certified AI Practitioner — all passed in the same week, supported by Sopra Steria Next.
 - **CodmAI — 2nd out of 3,000 applicants at the Barça Innovation Hub hackathon (#MoreThanAHack)**, organised by FC Barcelona's Barça Innovation Hub and Metrica Sports, final presented at Talent Arena in Barcelona. CodmAI is a multi-agent platform that turns football data into instant tactical insights: ask anything in natural language and get automated analysis with charts, reports and video clips. Team: Abderrahim Abdellaoui, Brahim Anfoud, Adam Rochdi, Bilal Aidi.
 - **Taible — Mistral AI Worldwide Hackathon** (1,000+ engineers across 7 cities): a tactical drill builder where coaches describe a setup in natural language and get an animated pitch with a narrated voiceover (voice by ElevenLabs), tactical overlays, and video export.

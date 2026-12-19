@@ -1,5 +1,5 @@
 // A 3½ inch shell, with a different screen print for each project.
-export const labels=['AI agents','Table QA','Vision','Embedded AI'];
+export const labels=['AI evaluation','Table QA','Vision','Embedded AI'];
 export const inks=['#ee4215','#ffbd00','#00aba4','#344ee9'];
 const palettes=[
  ['#ff8752','#f42d03','#9d1300'],['#ffed59','#ffbb00','#a86400'],

@@ -81,10 +81,17 @@ export const projects = [
   {
     slug: 'sopra',
     title: 'Sopra Steria Next',
-    tag: 'Shipping 2026',
-    heading: 'GenAI & agentic systems for enterprise',
-    media: { src: null, ratio: '4 / 3', hint: 'Cover for your Sopra Steria Next work (team photo, diagram or abstract visual)' },
-    clickable: false,
+    tag: 'AI evaluation & automation',
+    heading: 'AI evaluation, monitoring and automation',
+    role: 'AI Engineer', timeline: 'October 2025 – Present',
+    meta: [['Company','Sopra Steria Next'],['Role','AI Engineer'],['Location','Nantes, France'],['Since','October 2025']],
+    clickable: true,
+    summary: 'I help clients evaluate LLM responses with Ragas and monitor their AI platforms in Grafana. I set up usage alerts so teams can spot unexpected changes. I also build AI automations for their business workflows.',
+    sections: [
+      { title: 'LLM evaluation', body: ['I use Ragas to assess the quality of model responses for client use cases.'] },
+      { title: 'Platform observability', body: ['I use Grafana to track AI platform usage and set up alerts that let client teams know when usage needs attention.'] },
+      { title: 'Workflow automation', body: ['I integrate AI into clients’ business workflows to automate recurring tasks.'] },
+    ],
   },
   {
     slug: 'codmai',
@@ -329,7 +336,7 @@ export const funItems = [
 
 /* ── About ────────────────────────────────────────────────── */
 export const roles = [
-  { date: 'Now', company: 'Sopra Steria Next', url: 'https://www.soprasteria.com', title: 'AI Engineer, GenAI & agentic systems' },
+  { date: 'Now', company: 'Sopra Steria Next', url: 'https://www.soprasteria.com', title: 'AI Engineer, evaluation & automation' },
   { date: '2025', company: 'ALTEN R&D Innovation Lab', url: 'https://www.alten.com', title: 'AI Research Intern, LLMs over tables' },
   { date: '2025', company: 'Royal Belgian Football Association', url: 'https://www.rbfa.be', title: 'AI Research Intern' },
   { date: '2024', company: 'Atos', title: 'AI Engineer Intern', url: 'https://atos.net/' },

@@ -477,3 +477,7 @@ body:has(.folio-sheet[open]){overflow:hidden}
  .edge-scan{animation:edge-pass 4.1s ease-in-out infinite}
  @keyframes edge-pass{0%,100%{translate:0 -38px;opacity:0}15%,80%{opacity:.72}95%{translate:0 118px;opacity:0}}
 }
+
+/* Leave the slingshot hint clear of the next section while the line is loaded. */
+.sky:is([data-ball=fall],[data-ball=loose],[data-ball=wind],[data-ball=fly]) + .keepsakes{padding-top:96px}
+.strand{stroke-linejoin:round}

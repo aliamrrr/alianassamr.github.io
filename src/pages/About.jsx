@@ -18,10 +18,7 @@ export default function About({ chatOpen }) {
     <div className="about">
       <motion.div {...fade(0.1)} className={`about-intro${squeezed ? ' squeezed' : ''}`}>
         <div className="about-bio">
-          <p>I'm an AI engineer working on GenAI and agentic systems, with the AI × SmartOps team at Sopra Steria Next.</p>
-          <p>
-            I spend most of my time around the model: the harness, the evals, and what happens after the demo.
-          </p>
+          <p>At Sopra Steria Next, I evaluate LLMs with Ragas, monitor clients’ AI platforms in Grafana, and set up usage alerts. I also automate business workflows with AI.</p>
           <p>
             Outside of work, I build things at <a href={href.fun}>hackathons</a> and cheer loudly for Morocco.
           </p>
