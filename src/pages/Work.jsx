@@ -4,7 +4,7 @@ import { href } from '../hooks/useRoute';
 import { profile,getProject } from '../data/content';
 import TableQA from '../components/TableQA';
 
-// Care-label symbols: what each job was made of.
+import Disk,{inks,labels} from '../components/Disk';
 const dot=(x,y,r=3)=><circle cx={x} cy={y} r={r} fill="currentColor" stroke="none"/>;
 const symbols={
  tools:<path d="M8 8h14v14H8zM26 8h14v14H26zM8 26h14v14H8zM33 27v12M27 33h12"/>,
@@ -27,79 +27,84 @@ const symbols={
 const Symbol=({id})=><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{symbols[id]}</svg>;
 
 const jobs=[
- {slug:'sopra',name:'Sopra Steria Next',date:'Now',tone:'orange',logo:'/sopra steria next logo.png',
+ {slug:'sopra',name:'Sopra Steria Next',date:'Now',
   role:'AI Engineer, GenAI & agentic systems',facts:[['Since','October 2025'],['Where','Nantes'],['Team','AI × SmartOps']],
   story:'I work on AI agents. I design the tools they use and build tests to find out where they fail.',
   made:[['tools','Design the tools'],['agent','Hand them to an agent'],['test','Test it'],['crack','Find where it fails']]},
- {slug:'alten',name:'ALTEN Labs',date:'2025',tone:'yellow',logo:'/alten logo.svg',crop:true,
+ {slug:'alten',name:'ALTEN Labs',date:'2025',
   role:'AI Research Intern, LLMs over tables',facts:[['When','April to September 2025'],['Where','Rennes'],['With','Pierpaolo Goffredo, PhD']],
   story:'I studied how language models answer questions about the tables in sustainability reports, and how to check that the answer is right.',
   made:[['table','Take a table'],['row','Keep the right row'],['col','Keep the right columns'],['check','Check the answer']],media:'table'},
- {slug:'rbfa',name:'Royal Belgian FA',date:'2025',tone:'red',logo:'/rbfa logo.png',
+ {slug:'rbfa',name:'Royal Belgian FA',date:'2025',
   role:'AI Research Intern, computer vision',facts:[['When','December 2024 to March 2025'],['Where','Remote'],['With','Max Goldsmith']],
   story:'I used computer vision to reconstruct defensive lines from match footage. The Belgian national team’s staff used these visuals to prepare for matches.',
   made:[['film','Take match footage'],['player','Find the players'],['line','Draw the defensive line'],['board','Prepare the next match']],media:'/media/rbfa-tactical-frame.jpg'},
- {slug:'health-insurance',name:'French Health Insurance',date:'2024',tone:'blue',
+ {slug:'health-insurance',name:'French Health Insurance',date:'2024',
   role:'Software Engineer & Team Lead',facts:[['When','September to December 2024'],['Where','Remote'],['Team','Four engineers']],
   story:'I led a team of four building a tool that helps health insurance analysts spot fraud. We presented it to the French Ministry of Health in Paris.',
   made:[['base','Design the database'],['api','Build the API'],['bars','Build the dashboard'],['odd','Spot the odd claim']]}
 ];
 
+
 export default function Work(){
- const [active,setActive]=useState(0),[round,setRound]=useState(false);
- const canvas=useRef(null),rack=useRef(null),cord=useRef(null),eyelet=useRef(null),tag=useRef(null),engine=useRef(null),now=useRef([0,false]);
- now.current=[active,round];
- useEffect(()=>{
-   let gone=false;
-   import('../components/kitrail').then(m=>gone?null:m.startRack({canvas:canvas.current,cells:[...rack.current.children],cord,eyelet})).then(api=>{
-     if(!api)return;
-     if(gone){api.stop();return}
-     engine.current=api;api.show(...now.current);
-   }).catch(err=>console.error('Kit rail',err));
-   return ()=>{gone=true;engine.current?.stop();engine.current=null};
- },[]);
- useEffect(()=>{engine.current?.show(active,round)},[active,round]);
- function pick(i){
-   if(engine.current?.wasDragged())return;
-   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-   if(i===active){setRound(r=>!r);return}
-   setActive(i);setRound(true);
-   if(!still)tag.current.animate([{transform:'rotate(0)'},{transform:'rotate(-1.3deg)',offset:.16},{transform:'rotate(.8deg)',offset:.42},{transform:'rotate(-.35deg)',offset:.68},{transform:'rotate(0)'}],{duration:1500,easing:'ease-in-out'});
-   // On a phone the tag hangs below two rows of shirts.
-   if(innerWidth<720)setTimeout(()=>{const top=tag.current?.getBoundingClientRect().top;if(top>innerHeight*.55)window.scrollBy({top:top-innerHeight*.5,behavior:still?'instant':'smooth'})},900);
- }
+ const [active,setActive]=useState(0),[read,setRead]=useState(0);
+ const drive=useRef(null),slot=useRef(null);
+ const timer=useRef(null);
+ useEffect(()=>()=>clearTimeout(timer.current),[]);
  const job=jobs[active],p=getProject(job.slug);
- return <section className="locker">
-  <header className="locker-head">
-   <h1>Shirts I’ve played in<em>.</em></h1>
-   <p>One for every job. Give it a tug, or click to see the back.</p>
+ function insert(i,e){
+   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const disk=e?.currentTarget.querySelector('.record');
+   if(disk&&!still){
+     const a=disk.getBoundingClientRect(),b=slot.current.getBoundingClientRect();
+     const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top-a.top;
+     disk.getAnimations().forEach(x=>x.cancel());
+     disk.animate([{transform:'none'},
+       {transform:'translateY(-13px) rotate(5deg)',offset:.15},
+       {transform:'translate('+dx+'px,'+(dy-a.height*.66)+'px) scale(.72)',offset:.44,opacity:1},
+       {transform:'translate('+dx+'px,'+(dy-a.height*.5)+'px) scale(.65,.02)',offset:.65,opacity:.2},
+       {transform:'translateY(12px)',opacity:0,offset:.7},
+       {transform:'none',opacity:1}],{duration:780,easing:'ease-in-out'});
+   }
+   setActive(i);setRead(n=>n+1);
+   clearTimeout(timer.current);
+   if(drive.current.getBoundingClientRect().top>innerHeight*.47){
+     timer.current=setTimeout(()=>drive.current?.scrollIntoView({block:'start',behavior:still?'instant':'smooth'}),still?0:450);
+   }
+ }
+ return <section className="archive">
+  <header className="archive-header">
+   <h1>Work, on disk<em>.</em></h1>
+   <p>Pick a disk to load a project.</p>
    <a className="script-link" target="_blank" rel="noopener noreferrer" href={profile.resume}>Full résumé</a>
   </header>
-  <div className="rack-wrap">
-   <canvas ref={canvas} aria-hidden="true"/>
-   <div className="rack" ref={rack}>{jobs.map((j,i)=><button type="button" className="peg" key={j.slug} aria-pressed={active===i} aria-controls="job-tag"
-     aria-label={j.name+', '+j.role+(active===i?'. Turn the shirt round':'')} onClick={()=>pick(i)}>
-     <span className="peg-label"><b>{j.name}</b><span>{j.date}</span></span>
-   </button>)}</div>
-   <svg className="cord" ref={cord} aria-hidden="true"><path/><path/></svg>
+  <div className="collection">{jobs.map((j,i)=><button type="button" className="disk" key={j.slug}
+      style={{'--tilt':[-6,4,-3,6][i]+'deg','--ink':inks[i]}} aria-pressed={i===active}
+      aria-label={'Load '+j.name+', '+labels[i]} aria-controls="loaded" onClick={e=>insert(i,e)}>
+      <span className="record"><Disk i={i} job={j}/></span>
+      <span className="diskname">{j.name}</span>
+  </button>)}</div>
+  <div className="reader" ref={drive}>
+    <div className="drive"><span className="slots"/><span className="led" key={read}/><span className="mouth" ref={slot}/>
+     <button type="button" aria-label="Load next disk" title="Next disk" onClick={()=>insert((active+1)%jobs.length)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15L12 4l9 11ZM3 17h18v3H3Z"/></svg></button>
+    </div>
+    <article id="loaded" aria-live="polite" aria-atomic="true">
+     <div key={read} className={'readout'+(job.media?' has-media':'')}>
+      <div className="specs">
+       <div><i style={{background:inks[active]}}/> DISK 0{active+1} / {job.date.toUpperCase()}</div>
+       <h2>{job.name}</h2><p>{job.role}</p>
+       <dl>{job.facts.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </div>
+      <div className="abstract">
+       <p>{job.story}</p>
+       {p.clickable&&<a className="script-link" href={href.project(job.slug)}>Read the case study</a>}
+       {p.quote&&<blockquote>“{p.quote.text}”<cite>{p.quote.by}</cite></blockquote>}
+      </div>
+      {job.media&&<a className="evidence" href={href.project(job.slug)} aria-label={'See '+job.name+' case study'}>{job.media==='table'?<TableQA variant="card"/>:<img src={asset(job.media)} alt=""/>}</a>}
+      <ol className="process">{job.made.map(([id,text])=><li key={id}><Symbol id={id}/><span>{text}</span></li>)}</ol>
+     </div>
+    </article>
+    <button className="script-link" onClick={()=>{document.querySelector('.archive-header').scrollIntoView();document.querySelector('.disk[aria-pressed=true]').focus({preventScroll:true})}}>Back to disks</button>
   </div>
-  <article id="job-tag" className={'job-tag '+job.tone} ref={tag} style={{'--i':active}} aria-live="polite">
-   <span className="eyelet" ref={eyelet} aria-hidden="true"/>
-   <div className={'tag-body'+(job.media?' with-media':'')} key={job.slug}>
-    <div className="tag-id">
-     <div className="patch">{job.logo?<img className={job.crop?'crop':''} src={asset(job.logo)} alt={job.name}/>:
-       <svg viewBox="0 0 190 74" role="img" aria-label="Pulse line with one odd beat" fill="none" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 46h24l5-13 7 23 5-10h28" stroke="#173a9e"/><path d="M74 46L86 10l19 54 8-18" stroke="#e4283a"/><path d="M113 46h24l5-13 7 23 5-10h30" stroke="#173a9e"/></svg>}</div>
-     <h2>{job.name}</h2><p>{job.role}</p>
-     <dl>{job.facts.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-    </div>
-    <div className="tag-story">
-     <p>{job.story}</p>
-     {p.quote&&<blockquote>“{p.quote.text}”<cite>{p.quote.by}</cite></blockquote>}
-     {p.clickable&&<a className="script-link" href={href.project(job.slug)}>Read the case study</a>}
-    </div>
-    {job.media&&<a className="tag-media" href={href.project(job.slug)} tabIndex="-1" aria-hidden="true">{job.media==='table'?<TableQA variant="card"/>:<img src={asset(job.media)} alt=""/>}</a>}
-    <ol className="care">{job.made.map(([id,text])=><li key={id}><Symbol id={id}/><span>{text}</span></li>)}</ol>
-   </div>
-  </article>
  </section>;
 }

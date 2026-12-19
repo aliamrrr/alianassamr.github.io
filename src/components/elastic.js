@@ -25,6 +25,14 @@ const edges=[
 ];
 function edge(p,offset=0){
   const u=((p.a+offset)%360+360)%360/15;
+  if(p.id==='disk'){
+    const a=u*Math.PI/12;
+    return p.size*.478*(Math.abs(Math.sin(a))+Math.abs(Math.cos(a)))
+  }
+  if(p.id==='claude'){
+    const a=u*Math.PI/12;
+    return p.size*(.468*Math.abs(Math.sin(a))+.313*Math.abs(Math.cos(a))+.022)
+  }
   if(p.id==='keys'){
     const a=u*Math.PI/12;
     return p.size*(.48*Math.abs(Math.sin(a))+.16*Math.abs(Math.cos(a)))
@@ -98,9 +106,8 @@ export function startScene(stage,items,{dropped,onChange}){
    const dir=Math.atan2(ball.vy,ball.vx),tense=pullPower();
    dotEl.style.transform='translate3d('+(ball.x-ball.d/2).toFixed(2)+'px,'+(ball.y-ball.d/2).toFixed(2)+'px,0) scale('+(size/ball.d).toFixed(3)+') rotate('+dir.toFixed(3)+'rad) scale('+(1+stretch).toFixed(3)+','+(1-stretch*.7).toFixed(3)+') rotate('+(-dir).toFixed(3)+'rad) scale('+(1+tense*.12).toFixed(3)+','+(1-tense*.13).toFixed(3)+')';
    skin.style.transform='rotate('+ball.a.toFixed(1)+'deg)';
-   const room=Math.min(w-118,Math.max(118,ball.x));
-   hint.style.transform='translate3d('+room.toFixed(1)+'px,'+(rest+Math.max(0,lineAt(ball.x)-rest)).toFixed(1)+'px,0)';
-   hint.style.setProperty('--off',(ball.x-room).toFixed(1)+'px');
+   hint.classList.toggle('leftward',ball.x>w/2);
+   hint.style.transform='translate3d('+ball.x.toFixed(1)+'px,'+(Math.max(rest,lineAt(ball.x))).toFixed(1)+'px,0)';
    // Dotted flight path, the same parabola the ball will follow.
    const armed=tense>=SHOT;
    stage.classList.toggle('armed',armed);
@@ -144,7 +151,7 @@ export function startScene(stage,items,{dropped,onChange}){
    wave=reduced.matches?null:{x,y,r:0,far};
    if(!wave)shock.style.opacity=0;
    mode=falls;
-   for(const p of bodies)if(!p.ball)p.when=reduced.matches?0:age+Math.max(1,(Math.hypot(p.x-x,p.y-y)-p.r)/PACE),p.next=falls;
+   for(const p of bodies)if(!p.ball)p.when=reduced.matches?age+1:age+Math.max(1,(Math.hypot(p.x-x,p.y-y)-p.r)/PACE),p.next=falls;
    if(!reduced.matches){
      const box=stage.getBoundingClientRect();
      for(const l of letters){
@@ -248,7 +255,15 @@ export function startScene(stage,items,{dropped,onChange}){
  }
  function step(){
    age++;
-   for(let j=1;j<N;j++)speed[j]=limit((speed[j]+.27*(z[j-1]+z[j+1]-2*z[j])-.011*z[j])*.936,-9,9);
+   // A resting load bends the whole cord. Only actual impacts launch waves.
+   let weight=0;
+   for(const p of bodies)if(p.fall&&!ghost(p)&&drag?.p!==p)
+     weight+=p.r*limit((p.y+edge(p)-rest+80)/80,0,1);
+   const sag=(h-rest)*.68*Math.min(1,weight/(w*.41));
+   for(let j=1;j<N;j++){
+     const x=j/N,target=sag*4*x*(1-x);
+     speed[j]=limit((speed[j]+.31*(z[j-1]+z[j+1]-2*z[j])-.014*(z[j]-target))*.916,-9,9);
+   }
    for(let j=1;j<N;j++)z[j]=limit(z[j]+speed[j],-75,h-rest+SLACK);
    const pressed=pullPower()>0;
    if(drag?.line||pressed){
@@ -289,7 +304,13 @@ export function startScene(stage,items,{dropped,onChange}){
          const move=overlap/(u+v),hit=Math.max(0,((p.vx-q.vx)*nx+(p.vy-q.vy)*ny)*1.58/(u+v));
          p.x-=nx*move*u;p.y-=ny*move*u;q.x+=nx*move*v;q.y+=ny*move*v;
          p.vx-=hit*nx*u;p.vy-=hit*ny*u;q.vx+=hit*nx*v;q.vy+=hit*ny*v;
-         p.spin-=ny*hit*.17*u;q.spin+=ny*hit*.17*v;
+         // Static contacts must not convert gravity into angular velocity.
+         if(hit>2){
+           p.spin-=ny*hit*.17*u;q.spin+=ny*hit*.17*v;
+         }else if(p.fall&&q.fall){
+           if(u)settle(p);
+           if(v)settle(q);
+         }
        }
      }
      for(const p of bodies){
@@ -299,14 +320,21 @@ export function startScene(stage,items,{dropped,onChange}){
        const bottom=rest+z[j]*(1-f)+z[j+1]*f-edge(p);
        if(p.y>=bottom){
           const impact=Math.max(0,p.vy-speed[j]);
-          if(impact>.1)touchLine(p.x,Math.min(3,impact*.32));
+          if(impact>2.2)touchLine(p.x,Math.min(5.5,(impact-2)*.48));
           p.y=bottom;
           p.vy=impact>2?Math.min(-1,speed[j]-impact*.62):Math.min(.6,speed[j]);
           if(p.ball){p.vx*=.985;p.spin=p.vx*57.3/p.r}
           else{p.vx*=.966;p.spin=p.spin*.8+p.vx*.11}
+          if(impact<=2)settle(p);
        }
      }
    }
+ }
+ function settle(p){
+   p.spin*=.69;
+   p.vx*=.91;
+   if(Math.abs(p.vx)<.18)p.vx=0;
+   if(Math.abs(p.spin)<.16)p.spin=0;
  }
  // The ball crosses the collection only while it is loose on the line.
  function ghost(p){return p.ball&&ball.state!=='loose'}
@@ -330,6 +358,7 @@ export function startScene(stage,items,{dropped,onChange}){
    if(!e.isPrimary||e.button!==0||drag)return;
    const p=bodies.find(b=>b.el===e.target),line=e.target===hit;
    if(!p&&!line||p?.ball&&ball.state!=='loose')return;
+   if(line)e.preventDefault();
    const {x,y}=coords(e);
    e.target.setPointerCapture(e.pointerId);
    drag={id:e.pointerId,p,line,base:p?p.y:0,x,y,ox:p?p.x-x:0,oy:p?p.y-y:0,time:e.timeStamp,moved:0};
@@ -341,7 +370,7 @@ export function startScene(stage,items,{dropped,onChange}){
    const {x,y}=coords(e),{p}=drag,dt=Math.max(6,e.timeStamp-drag.time);
    drag.moved+=Math.abs(x-drag.x)+Math.abs(y-drag.y);
    if(p){
-     const x1=limit(x+drag.ox,edge(p,-90),w-edge(p,90)),y1=limit(y+drag.oy,edge(p,180),rest-edge(p)+22);
+     const x1=limit(x+drag.ox,edge(p,-90),w-edge(p,90)),y1=limit(y+drag.oy,edge(p,180),lineAt(x1)-edge(p)+12);
      if(p.ball){
        // The line resists: the deeper the pull, the less it gives.
        const free=drag.base,raw=y+drag.oy,deep=h+SLACK-p.r-free;

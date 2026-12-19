@@ -3,7 +3,8 @@ import { useRoute, href } from './hooks/useRoute';
 import { asset } from './utils/asset';
 import { profile, socials, funItems, funFilters, getProject } from './data/content';
 import { motion, useReducedMotion } from 'framer-motion';
-import Collage, {Postcard,FunRibbon} from './components/Collage';
+import About from './components/About';
+import Collage, {FunRibbon} from './components/Collage';
 import { Face, cast, svg } from './components/Playground';
 import ChatPanel from './components/ChatPanel';
 import SelectionAsk from './components/SelectionAsk';
@@ -104,7 +105,7 @@ export default function App(){
    return ()=>window.removeEventListener('keydown',esc);
  },[]);
  let content;
- if(home)content=<><Collage gravity={gravity} toggle={toggle}/><Postcard ask={ask}/></>;
+ if(home)content=<><Collage gravity={gravity} toggle={toggle}/><About ask={ask}/></>;
  else if(page==='work')content=<Work/>;
  else if(page==='project'&&getProject(slug))content=<div className="case wrap" data-askable><Project slug={slug}/></div>;
  else if(page==='fun')content=<Fun/>;

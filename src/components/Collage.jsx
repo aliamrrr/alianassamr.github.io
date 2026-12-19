@@ -1,15 +1,14 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {asset} from '../utils/asset';
-import {socials} from '../data/content';
-import {href} from '../hooks/useRoute';
+import Disk from './Disk';
 import {startScene} from './elastic';
 
 // Label, sprite, desktop and mobile centres & sizes, angle, collision radius.
 const items=[
  ['Leather football',0,[9,15,11.3],[13,13,22],-12,.43],
  ['Croissant in France',3,[28,25,9.3],[39,24,17],-8,.38],
- ['CatchBall robot hand',7,[62,22,10],[79,22,20],27,.4],
- ['Morocco number ten',15,[83,15,10.2],[15,33,16],14,.49],
+ ['Claude Code','claude',[62,21,12],[79,21,24],7,.49],
+ ['AI agents disk','disk',[83,15,8.7],[15,33,15],14,.56],
  ['Bab Mansour in Meknès',4,[9,51,10.9],[14,76,21],-10,.41],
  ['Sticker MacBook',9,[89,52,13.2],[82,80,25],-9,.47],
  ['Hackathon pass',11,[22,80,10.1],[37,87,18],-17,.44],
@@ -23,6 +22,25 @@ const items=[
  ['Paper plane','plane',[60,79,4.5],null,-12,.42]
 ];
 export function Token({id}){
+ if(id==='disk')return <span className="diagram pocket"><Disk i={0} job={{date:'Now'}}/></span>;
+ if(id==='claude')return <svg className="diagram terminal" viewBox="0 0 200 200" aria-hidden="true">
+   <defs>
+    <linearGradient id="glass-shell" x2=".35" y2="1"><stop stopColor="#989695"/><stop offset=".04" stopColor="#3e3e3e"/><stop offset=".24" stopColor="#232221"/><stop offset="1" stopColor="#141311"/></linearGradient>
+   </defs>
+   <rect x="2" y="34" width="196" height="134" rx="8" fill="#141414"/>
+   <rect x="3" y="33" width="194" height="132" rx="7" fill="url(#glass-shell)" stroke="#676564"/>
+   {['#ff5e58','#ffbf30','#29c840'].map((c,i)=><circle key={c} cx={14+i*13} cy="45" r="4.3" fill={c}/>)}
+   <path d="M4 56H196" stroke="#111"/>
+   <g transform="translate(30 84)" stroke="#ff996f" strokeWidth="4.1">
+    {Array.from({length:6},(_,i)=><path key={i} d="M-17 0H17" transform={'rotate('+(i*30+7)+')'}/>)}
+   </g>
+   <text x="54" y="91" fontFamily="monospace" fontWeight="bold" letterSpacing="-1" fontSize="21" fill="#faf7ec">Claude Code</text>
+   <path d="M16 112h41m7 0h62m5 0h18" stroke="#898786" strokeWidth="4"/>
+   <path d="M15 126H184V153H15Z" fill="#353433"/>
+   <path stroke="#eee" d="M21 133l7 6-7 6" fill="none" strokeWidth="2.6"/>
+   <path className="cursor" d="M35 132h9v14h-9z" fill="#ff996f"/>
+ </svg>;
+
  if(typeof id==='number'&&id>=9){
    const i=id-9;
    return <span aria-hidden="true" className="cut lab" style={{backgroundPosition:(i%4)*100/3+'% '+Math.floor(i/4)*100+'%'}}/>;
@@ -156,45 +174,7 @@ export default function Collage({gravity,toggle}){
      <path className="pull" tabIndex="0" role="button" aria-label="Pluck the elastic line"/>
    </svg>
    <button type="button" className="dot-ball" hidden title="Pull me down, then let go" aria-label="Shoot the dot back to float the collection again"><Marble/></button>
-   <span className="ball-note" aria-hidden="true"><svg viewBox="0 0 44 40" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M41 33C23 37 12 26 13 5M5 14L13 4L21 13"/></svg><span>Pull me down, let go</span></span>
- </section>;
-}
-
-const notes=[
- {title:'About me',photo:'stadium-allianz-arena.jpg',cap:'A day in Munich',stamp:4,mark:'MEKNÈS',code:'MA',label:'Home',
-  story:<>Salam, I’m Ali Anass Amradouch. I grew up in <i>Meknès</i> and now live in <i>Nantes</i>. I build AI agents at Sopra Steria Next and study football through data.</>,link:href.work,action:'My work'},
- {title:'Match days',photo:'stadium-metropolitano.jpg',cap:'Madrid, match day',stamp:0,mark:'MADRID',code:'ES',label:'Football',
-  story:<>The first time I saw Barça play was at the Metropolitano in Madrid. On <i>Ali Decodes</i> I break down what happens between passes, from defensive lines to the spaces teams leave open.</>,link:socials[3].href,action:'Ali Decodes'},
- {title:'Hackathons',photo:'codmai-talent-arena.jpg',cap:'On stage in Barcelona',stamp:11,mark:'BARCELONA',code:'ES',label:'Building',
-  story:<>At Talent Arena in Barcelona, my teammates and I presented <i>CodmAI</i>. You can ask a question in everyday language and get an answer from football data. We placed second.</>,link:href.project('codmai'),action:'See CodmAI'},
- {title:'After hours',photo:'paris-ai-hackathon.jpg',cap:'Paris AI Hackathon',stamp:9,mark:'PARIS',code:'FR',label:'Radio',
-  story:<>What if AI agents ran a radio station? Adnane and I built <i>Next Radio</i> at the Paris AI Hackathon. It’s one of the projects I make away from the day job.</>,link:href.fun,action:'Side projects'}
-];
-export function Postcard({ask}){
- const [index,show]=useState(0),n=notes[index];
- const turn=dir=>show(v=>(v+notes.length+dir)%notes.length);
- return <section className="correspondence" id="about" aria-label="About Me" tabIndex="-1">
-  <article className="postcard">
-   <button className="film" onClick={()=>turn(1)} aria-label="Next photograph">
-    <span className="print" key={n.photo}><img loading="lazy" src={asset('/media/'+n.photo)} alt={n.cap}/><span>{n.cap}</span></span>
-   </button>
-   <div className="post-text" aria-live="polite">
-    <div key={index}><h2>{n.title}</h2><p>{n.story}</p>
-    <a className="script-link" href={n.link}>{n.action}</a></div>
-    <div className="turn"><button aria-label="Previous postcard" onClick={()=>turn(-1)}>←</button><span>0{index+1} / 04</span><button aria-label="Next postcard" onClick={()=>turn(1)}>→</button></div>
-   </div>
-   <div className="postmarks">
-    <button className="franc" onClick={()=>turn(1)} aria-label="Next stamp"><span>{n.mark}</span><Token id={n.stamp}/><b>{n.code} • {index+1}</b></button>
-    <svg viewBox="0 0 202 108" className="postmark" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
-     <circle cx="54" cy="54" r="49"/><circle cx="54" cy="54" r="44"/><path id="post-circle" d="M19 54a35 35 0 0 1 70 0" stroke="none"/>
-     <text fill="currentColor" stroke="none" fontSize="12" letterSpacing="2"><textPath href="#post-circle" startOffset="50%" textAnchor="middle">NANTES</textPath></text>
-     <text x="54" y="61" fill="currentColor" stroke="none" fontSize="16" textAnchor="middle">44 000</text>
-     <path d="M12 43H96M12 68H96M51 83l3-6 3 6 6 1-5 4 1 6-5-3-6 3 2-6-5-4Z"/>
-     {[26,37,48,59,70].map(y=><path key={y} d={'M98 '+y+'q21 13 47 0t55 0'}/>)}
-    </svg>
-    <button className="stub" onClick={ask} aria-label="Ask AliLLM about Ali"><span>ADMIT ONE</span><strong>Ask AliLLM ↗</strong><i/></button>
-   </div>
-  </article>
+   <span className="ball-note" aria-hidden="true"><svg viewBox="0 0 44 40" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M41 33C23 37 12 26 13 5M5 14L13 4L21 13"/></svg><span>Pull & release</span></span>
  </section>;
 }
 
