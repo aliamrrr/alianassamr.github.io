@@ -4,6 +4,15 @@ import { funItems } from '../data/content';
 import { Courier } from './Inklings';
 import Preview from './Preview';
 
+const picks = {
+  '#/work/catchball': { label: 'My pick', description: 'My pick. Read the CatchBall case study.' },
+  '#/work/zoo-ops': {
+    label: 'Mine too!',
+    description: 'Mine too! Explore Zoo Ops.',
+    swallow: true,
+  },
+};
+
 function Cover({ item }) {
   if (item.title === 'Sma3ni')
     return (
@@ -84,7 +93,7 @@ export default function Gallery() {
         }}
       >
         {funItems.map((item, i) => {
-          const featured = item.href === '#/work/catchball';
+          const featured = picks[item.href];
           const Tag = item.href ? 'a' : 'button';
           return (
             <div
@@ -94,7 +103,7 @@ export default function Gallery() {
               <Tag
                 className={'negative' + (item.title === 'Next Radio' ? ' radio' : '')}
                 aria-label={item.title}
-                aria-description={featured ? 'My pick. Read the CatchBall case study.' : undefined}
+                aria-description={featured?.description}
                 onPointerDown={() => setActive(i)}
                 onMouseEnter={() => setActive(i)}
                 onMouseLeave={() => setActive(null)}
@@ -106,7 +115,11 @@ export default function Gallery() {
                     <span className="pick-photo">
                       <Cover item={item} />
                     </span>
-                    <Courier paused={still || !!preview} />
+                    <Courier
+                      paused={still || !!preview}
+                      label={featured.label}
+                      swallow={featured.swallow}
+                    />
                   </>
                 ) : (
                   <Cover item={item} />

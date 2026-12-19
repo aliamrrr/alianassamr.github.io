@@ -119,6 +119,7 @@ export function Token({ id }) {
       <span
         aria-hidden="true"
         className="cut lab"
+        data-cut={id}
         style={{ backgroundPosition: ((i % 4) * 100) / 3 + '% ' + Math.floor(i / 4) * 100 + '%' }}
       />
     );
@@ -197,6 +198,7 @@ export function Token({ id }) {
   return (
     <span
       className="cut"
+      data-cut={id}
       aria-hidden="true"
       style={{ backgroundPosition: (id % 3) * 50 + '% ' + Math.floor(id / 3) * 50 + '%' }}
     />

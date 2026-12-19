@@ -1,4 +1,4 @@
-import { makeIllustration } from './birdArt';
+import { makeIllustration } from './birdArt.js';
 
 const { PI, sin, cos, min, max, abs } = Math;
 const clamp = (t) => max(0, min(1, t));
@@ -36,12 +36,15 @@ export class Flyer {
     const inbound = Math.abs(dx) < 18 && face ? face : dx >= 0 ? 1 : -1;
     const restDir = face || inbound;
     const takeoff = this.started && this.landed;
-    const start = now + delay;
+    // Only wait on a real perch. A bird redirected in flight keeps flying.
+    const origin = takeoff ? this.plan.getPoint : null;
+    const start = now + (takeoff || !this.started ? delay : 0);
     const travel = duration || min(1840, max(510, 330 + distance * (this.swift ? 1.03 : 1.28)));
     const launch = start + (takeoff ? 115 : 0);
     const height = min(178, max(18, distance * 0.225)) * arc;
     this.plan = {
       getPoint,
+      origin,
       start,
       launch,
       travel,
@@ -68,10 +71,18 @@ export class Flyer {
     const t = still ? 1 : clamp((now - launch) / travel);
     const since = still ? 1100 : now - end;
     const waiting = now < launch && !still;
+    if (plan.origin) {
+      // The old support may still be floating during the take-off crouch.
+      const from = plan.origin();
+      plan.x = from.x;
+      plan.y = from.y;
+      if (!waiting) plan.origin = null;
+    }
     const crouch = plan.takeoff && waiting ? pulse(now, start, launch - 35, launch) : 0;
     const landing = since >= 0 && since < 380;
     const clock = still ? 0 : (now + this.seed) * 0.001;
-    const pivot = plan.restDir !== inbound ? ramp(since, hover ? -340 : 115, hover ? -10 : 350) : 0;
+    // Finish turning before contact, so both feet stay planted after landing.
+    const pivot = plan.restDir !== inbound ? ramp(since, -310, -35) : 0;
     const hop = sin(PI * pivot);
     const u = clamp((now - start) / max(1, launch - start + travel * 0.17));
     const turning = inbound !== fromDir && !still;
