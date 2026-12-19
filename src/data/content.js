@@ -33,6 +33,24 @@ export const socials = [
 /* ── Work: projects with case studies ─────────────────────── */
 export const projects = [
   {
+    slug: 'zoo-ops', title: 'Zoo Ops', tag: 'Backend design game', clickable: true,
+    heading: 'Zoo Ops',
+    meta: [['Project','Coding game'],['Language','Python'],['Patterns','10'],['Modes','Classic, Hard, Hard++']],
+    media: { src: asset('/media/zoo-ops.png'), ratio: '1046 / 599' },
+    summary: 'You play as Bao, a panda keeper. Visitors queue up with questions, animals need feeding and the other keepers are asleep. Write the missing Python code to wake them up and watch them take over the work.',
+    sections: [
+      { title: 'What changes when the code works?',
+        body: ['At first, the owl has to answer every question, even the ones it just heard. Implement a cache and Hazel the squirrel can fetch a saved answer instantly.',
+               'A network retry can accidentally feed the same animal twice. Make the order idempotent and Miso the cat makes sure each meal is served once.'] },
+      { title: 'Choose a mode',
+        bullets: ['Classic gives you ten guided Python files, one per pattern.',
+                  'Hard puts you in a FastAPI codebase. You decide where each change belongs.',
+                  'Hard++ adds distributed systems problems, from cache stampedes to partitioned logs.'] },
+      { title: 'Run it locally', body: ['Use Python 3.11 or newer, or Docker. The game simulates its infrastructure, so you can start without an API key or a separate database.'] }
+    ],
+    link: {href:'https://github.com/aliamrrr/zoo-ops',label:'github.com/aliamrrr/zoo-ops'}
+  },
+  {
     slug: 'rbfa',
     title: 'Royal Belgian FA',
     tag: 'Shipped 2025',
@@ -338,6 +356,9 @@ export const getProject = (slug) => projects.find((p) => p.slug === slug);
 export const funFilters = ['all', 'hackathon', 'agents', 'football', 'side project'];
 
 export const funItems = [
+  { title: 'Zoo Ops', description: 'Learn backend design by keeping a zoo alive', tag: 'Python · 10 patterns · 3 modes',
+    categories: ['side project'], src: asset('/media/zoo-ops.png'), ratio: 1046 / 599, href: '#/work/zoo-ops' },
+  {title:'CodmAI',description:'Ask football data a question in plain language',tag:'Barça Innovation Hub · 2nd place',categories:['agents','football','hackathon'],src:asset('/media/codmai-talent-arena.jpg'),ratio: 1.6,href:'#/work/codmai'},
   { title: 'Taible', description: 'Describe a drill, watch it play out', tag: 'Mistral AI Worldwide Hackathon',
     categories: ['hackathon', 'football'], src: asset('/media/taible.jpg'), ratio: 1069 / 573, href: '#/work/taible', cursor: 'case-study', ctx: 'ball' },
   { title: 'This portfolio + AliLLM', description: 'This site, and a chatbot that answers questions about me', tag: 'Side project · React, canvas, Mistral',

@@ -1,3 +1,5 @@
+import {useState} from 'react';
+import {asset} from '../utils/asset';
 import AssetSlot from '../components/AssetSlot';
 import { TeaPour } from '../components/Pixel';
 import LiveMatch from '../components/LiveMatch';
@@ -7,6 +9,21 @@ import Sma3niDemo from '../components/Sma3niDemo';
 import CaseBlock from '../components/CaseBlocks';
 import { getProject, projects } from '../data/content';
 import { href } from '../hooks/useRoute';
+
+function ZooPreview({project}){
+  const [built,setBuilt]=useState(true);
+  return <figure className="zoo-preview">
+    <div className="zoo-tools">
+      <div role="group" aria-label="Compare the zoo">
+        <button type="button" onClick={()=>setBuilt(false)} aria-pressed={!built}>No systems</button>
+        <button type="button" onClick={()=>setBuilt(true)} aria-pressed={built}>8 systems</button>
+      </div>
+      <a className="script-link" href={project.link.href} target="_blank" rel="noopener noreferrer">View on GitHub</a>
+    </div>
+    <img key={String(built)} src={built?project.media.src:asset('/media/zoo-unbuilt.png')} alt={built?'Zoo with eight systems running':'Zoo with all the keepers asleep'}/>
+    <figcaption aria-live="polite">{built?'Eight systems are running. Hazel serves repeated questions from the cache.':'The keepers are asleep. Every question goes to the owl.'}</figcaption>
+  </figure>
+}
 
 export default function Project({ slug }) {
   const p = getProject(slug);
@@ -34,13 +51,15 @@ export default function Project({ slug }) {
       <h1 className="hero-headline sm">{p.heading}</h1>
 
       <div className="project-meta">
+        {p.meta ? p.meta.map(([label,value])=><Meta key={label} label={label} value={value}/>) : <>
         <Meta label="Role" value={p.role} />
         <Meta label="Timeline" value={p.timeline} />
         <Meta label="Team" value={p.team?.length ? p.team.join(', ') : 'Solo'} />
         <Meta label="Skills" value={p.skills?.join(', ')} />
+        </>}
       </div>
 
-      {p.live === 'tables' || p.live === 'sma3ni' ? (
+      {p.slug === 'zoo-ops' ? <ZooPreview project={p}/> : p.live === 'tables' || p.live === 'sma3ni' ? (
         <figure className="live-block hero">
           {p.live === 'tables' ? <TableQA variant="case" /> : <Sma3niDemo variant="case" />}
           {p.liveCaption && <figcaption className="figcap">{p.liveCaption}</figcaption>}

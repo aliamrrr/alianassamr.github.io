@@ -6,7 +6,8 @@ import { asset } from './utils/asset';
 import { profile, socials, funItems, funFilters, getProject } from './data/content';
 import { motion, useReducedMotion } from 'framer-motion';
 import About from './components/About';
-import Collage, {FunRibbon} from './components/Collage';
+import Collage from './components/Collage';
+import ProjectOrbit from './components/ProjectOrbit';
 import { Face, cast, svg } from './components/Playground';
 import ChatPanel from './components/ChatPanel';
 import SelectionAsk from './components/SelectionAsk';
@@ -46,9 +47,11 @@ function Fun(){
  const [category,setCategory]=useState('all'),[popup,setPopup]=useState(null);
  const dialog=useRef(null);
  useEffect(()=>{if(popup)dialog.current?.showModal()},[popup]);
- const items=[{title:'CodmAI',description:'Ask football data a question in plain language',tag:'Barça Innovation Hub · 2nd place',categories:['agents','football','hackathon'],src:asset('/media/codmai-talent-arena.jpg'),href:href.project('codmai')},...funItems].filter(it=>category==='all'||it.categories.includes(category));
+ const items=funItems.filter(it=>category==='all'||it.categories.includes(category));
  return <div className="wrap fun-zone">
-  <FunRibbon/>
+  <ProjectOrbit open={setPopup} blocked={!!popup}/>
+  <div id="project-index">
+  <h2>Project index</h2>
   <div className="filters" role="group" aria-label="Filter projects">{funFilters.map(k=><button key={k} aria-pressed={category===k} onClick={()=>setCategory(k)}>{k}</button>)}</div>
   <div className="fun-grid" key={category}>{items.map((item,i)=>{
     const Tag=item.href?'a':'button';
@@ -57,6 +60,7 @@ function Fun(){
       <h3>{item.title}</h3><p>{item.description}</p>
     </Tag>
   })}</div>
+  </div>
   <dialog ref={dialog} className="folio-dialog" onClose={()=>setPopup(null)} onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
     {popup&&<div><button className="x" aria-label="Close" onClick={()=>dialog.current.close()}>×</button>
       <img src={popup.src} alt={popup.title}/><p>{popup.tag}</p><h2>{popup.title}</h2><p>{popup.description}</p></div>}

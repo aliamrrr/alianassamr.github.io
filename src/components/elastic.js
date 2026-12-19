@@ -23,11 +23,17 @@ const edges=[
   [47,52,55,54,49,42,46,47,46,47,47,48,47,48,47,46,47,48,46,42,50,54,55,52],
   [47,47,46,43,38,31,30,37,41,42,45,48,47,45,47,46,43,37,31,33,40,45,48,48]
 ];
+const contours={
+  postgres:[[1,43],[25,10],[66,10],[206,55],[210,191],[18,191]],
+  travel:[[73,6],[149,6],[203,59],[193,183],[166,216],[59,216],[32,181],[32,66]],
+  prompt:[[45,31],[190,24],[214,103],[204,170],[54,190],[7,170],[5,78]]
+};
 function edge(p,offset=0){
   const u=((p.a+offset)%360+360)%360/15;
-  if(p.id==='tile'){
-    const a=u*Math.PI/12;
-    return p.size*.478*(Math.abs(Math.sin(a))+Math.abs(Math.cos(a)))
+  // Support the angular cutouts at their visible edges, including the handle and logo.
+  if(contours[p.id]){
+    const a=u*Math.PI/12,s=Math.sin(a),c=Math.cos(a);
+    return p.size/220*Math.max(...contours[p.id].map(([x,y])=>(x-110)*s+(y-110)*c));
   }
 
   if(p.id==='keys'){
