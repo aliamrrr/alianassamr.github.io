@@ -1,4 +1,4 @@
-import {Postgres,Prompt,Travel} from './Souvenirs';
+import {Postgres} from './Souvenirs';
 import {useLayoutEffect,useRef} from 'react';
 import {startScene} from './elastic';
 
@@ -8,17 +8,15 @@ const items=[
  ['Croissant in France',3,[28,25,9.3],[39,24,17],-8,.38],
  ['Word embeddings','embedding',[61,19,13.8],[79,19,27],-4,.45],
  ['PostgreSQL trips table','postgres',[84,16,11],[15,33,23],8,.47],
- ['Bab Mansour in Meknès',4,[9,51,10.9],[14,76,21],-10,.41],
- ['Sticker MacBook',9,[89,52,13.2],[82,80,25],-9,.47],
- ['Hackathon pass',11,[22,80,10.1],[37,87,18],-17,.44],
- ['Munich stadium',10,[46,82,13.3],[56,77,22],-4,.42],
- ['Mint tea',16,[84,83,8.4],[61,92,12],10,.43],
- ['Travel suitcase','travel',[34,70,7.8],[34,71,16],12,.43],
- ['Neural network','nodes',[71,72,6.5],[84,36,12],-8,.45],
+ ['Bab Mansour in Meknès',4,[9,51,10.9],[15,72,22],-10,.41],
+ ['Sticker MacBook',9,[89,52,13.2],[82,77,25],-9,.47],
+ ['Hackathon pass',11,[23,78,10.5],[35,84,18],-17,.44],
+ ['Munich stadium',10,[46,83,13.5],[53,71,23],-4,.42],
+ ['Mint tea',16,[84,83,8.4],[61,89,13],10,.43],
+ ['Neural network','nodes',[66,72,6.9],[84,36,12],-8,.45],
  ['Return key',14,[44,12,5.6],[52,10,11],-4,.49],
  ['Voice message','note',[18,35,5.5],[65,30,10],-11,.38],
  ['Git branches','branch',[73,35,3.8],[13,88,8],13,.42],
- ['Generative AI prompt','prompt',[60,80,10.4],[59,63,21],-8,.44]
 ];
 // Illustrative embedding projection. The same geometry is reused in the profile.
 const clouds=[
@@ -59,8 +57,6 @@ export function Embedding(){
 export function Token({id}){
  if(id==='embedding')return <Embedding/>;
  if(id==='postgres')return <Postgres/>;
- if(id==='travel')return <Travel/>;
- if(id==='prompt')return <Prompt/>;
  if(typeof id==='number'&&id>=9){
    const i=id-9;
    return <span aria-hidden="true" className="cut lab" style={{backgroundPosition:(i%4)*100/3+'% '+Math.floor(i/4)*100+'%'}}/>;

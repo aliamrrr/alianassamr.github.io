@@ -9,6 +9,8 @@ export default function PixelPaper(){
    if(!ctx)return;
    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
    const live=new Map(),fixed=[];
+   const style=getComputedStyle(board);
+   const accent=style.getPropertyValue('--pencil').trim(),gold=style.getPropertyValue('--marker').trim();
    let w,h,unit,prev,frame,guide=0,visited=false,inside=false;
    const noise=(a,b)=>{
      const n=Math.sin(a*172.84+b*73.26)*12653.75;
@@ -22,7 +24,7 @@ export default function PixelPaper(){
      ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
      canvas.style.setProperty('--pitch',unit+'px');
      fixed.length=0;live.clear();prev=null;
-     const specks=[[.022,.42,'#ff73aa'],[.28,.07,'#ffed51'],[.63,.19,'#fa54ce'],[.69,.2,'#de53f5'],[.98,.32,'#fd729a'],[.09,.86,'#da52ee'],[.47,.84,'#ff70a9'],[.76,.94,'#fbed46'],[.95,.68,'#b67bff'],[.39,.75,'#e66ef1']];
+     const specks=[[.034,.46,accent],[.29,.085,gold],[.65,.18,accent],[.76,.91,gold],[.94,.63,accent]];
      for(const [x,y,color] of specks)fixed.push([Math.floor(w*x/unit),Math.floor(h*y/unit),color]);
      schedule();
    }
@@ -34,9 +36,9 @@ export default function PixelPaper(){
        if(col<0||row<0||col*unit>=w||row*unit>=h||d>radius+.2||d>radius-.75&&rnd<.55)continue;
        const k=row*10000+col,old=live.get(k);
        if(old&&old.distance<d&&now-old.born<115)continue;
-       const hue=Math.round(306-14*j+17*Math.sin(col*.19)+16*rnd-8);
-       const strength=(1-.45*d/radius)*(.32+.68*rnd);
-       live.set(k,{col,row,distance:d,born:now,life:650+540*noise(row,col),color:'hsl('+hue+' 97% '+(47+24*noise(row+4,col))+'%)',strength});
+       const color=rnd>.79&&d>1?gold:accent;
+       const strength=(1-.74*d/radius)*(.28+.56*noise(row+2,col));
+       live.set(k,{col,row,distance:d,born:now,life:650+540*noise(row,col),color,strength});
      }
    }
    function ink(x,y,now){
@@ -54,7 +56,7 @@ export default function PixelPaper(){
    function render(now){
      frame=0;if(!inside)return;
      ctx.clearRect(0,0,w,h);
-     for(const [x,y,c] of fixed)tile(x,y,c,.66);
+     for(const [x,y,c] of fixed)tile(x,y,c,.38);
      if(guide){
        const t=Math.max(0,(now-guide)/1350);
        if(t>=1||reduced.matches){guide=0;prev=null}
@@ -66,7 +68,7 @@ export default function PixelPaper(){
      for(const [k,p] of live){
        const age=(now-p.born)/p.life;
        if(age>=1){live.delete(k);continue}
-       tile(p.col,p.row,p.color,p.strength*(1-age*age));
+       tile(p.col,p.row,p.color,p.strength*(1-age)**1.35);
      }
      if(live.size||guide)schedule();
    }
