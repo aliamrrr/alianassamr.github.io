@@ -14,6 +14,15 @@ const Work=lazy(()=>import('./pages/Work'));
 
 const nav=[['about','About Me'],['fun','Fun'],['work','Work'],['contact','Contact']];
 const external={target:'_blank',rel:'noopener noreferrer'};
+function NavMark({item}){
+ const art={
+  about:<><path d="M12 2C-.7 2-1 22 12 22S25 2 12 2Z" fill="#ffda57"/><path d="M9 8v3m6-3v3m-8 3q5 7 10 0"/></>,
+  fun:<path fill="#ff784c" d="M13 1l1 7 7-4-4 7 6 2-7 2 3 6-6-4-3 6-1-7-7 3 5-6-6-3 7-1-2-6 5 5Z"/>,
+  work:<><path d="M8 7V4h8v4"/><path d="M2 7h20v14H2Z" fill="#96c7ff"/><path d="M2 11Q12 16 22 11M11 12h2v4h-2Z"/></>,
+  contact:<><path d="M1 6h22v14H1Z" fill="#99e0bc"/><path d="M2 7l10 8L22 7M2 19l7-7m13 7-7-7"/></>
+ };
+ return <svg viewBox="0 0 24 24" className="navmark" stroke="currentColor" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{art[item]}</svg>
+}
 function Header({page,ask}){
  const home=page==='home'||page==='about';
  return <header className={home?"topline intro-nav":"topline"}>
@@ -22,8 +31,15 @@ function Header({page,ask}){
   </a>
   <nav aria-label="Primary">{nav.map(([key,label])=><a key={key} href={href[key]} aria-current={page===key?'page':undefined} onClick={()=>{
     if(page==='about'&&key==='about')document.getElementById('about')?.scrollIntoView();
-  }}>{label}</a>)}</nav>
-  {!home&&<button className="ask-link" onClick={ask}>Ask AliLLM</button>}
+  }}><NavMark item={key}/><span>{label}</span>
+    <svg className="pencil" viewBox="0 0 140 52" preserveAspectRatio="none" aria-hidden="true">
+     <path pathLength="1" d="M102 7C63 -2 2 6 3 28C3 52 132 55 137 25C141 1 57 1 26 13"/>
+    </svg>
+   </a>)}</nav>
+  <button className="ask-link" onClick={ask} aria-label="Ask AliLLM">
+    <svg width="26" height="25" viewBox="0 0 26 25" aria-hidden="true"><path d="M12 1C4 1 1 4 1 11q0 7 7 9v4l6-4C28 20 29 1 12 1Z" fill="#20201f"/><path d="M7 10v2m5-2v2m5-2v2" stroke="white" strokeWidth="2.4" strokeLinecap="round"/></svg>
+    <span>Ask AliLLM</span>
+  </button>
  </header>;
 }
 function Fun(){

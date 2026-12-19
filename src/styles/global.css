@@ -43,9 +43,9 @@
   --chat-width: 400px;
 
   /* type */
-  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: 'Libre Baskerville', Georgia, serif;
-  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans:var(--body);
+  --font-serif:var(--serif);
+  --font-mono:var(--body);
 
   --ease-out-expo: cubic-bezier(.22, 1, .36, 1);
 }

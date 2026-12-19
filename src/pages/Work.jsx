@@ -4,7 +4,7 @@ import { href } from '../hooks/useRoute';
 import { profile,getProject } from '../data/content';
 import TableQA from '../components/TableQA';
 
-import Disk,{inks,labels} from '../components/Disk';
+import Art from '../components/Artifacts';
 const dot=(x,y,r=3)=><circle cx={x} cy={y} r={r} fill="currentColor" stroke="none"/>;
 const symbols={
  tools:<path d="M8 8h14v14H8zM26 8h14v14H26zM8 26h14v14H8zM33 27v12M27 33h12"/>,
@@ -46,65 +46,63 @@ const jobs=[
 ];
 
 
+
+const dates=['Oct 2025 – Now','Apr – Sep 2025','Dec 2024 – Mar 2025','Sep – Dec 2024'];
+const focus=['AI agents','Language models','Computer vision','Software engineering'];
+const colors=['#f6531b','#255bcf','#b12f37','#087854'];
+const order=[3,2,1,0];
+const curve='M-10 87 C68 40 95 70 150 70C215 70 288 132 320 79C343 33 267 37 301 78C337 126 391 43 450 43C561 43 582 135 750 90C828 69 863 29 906 70C942 108 871 123 887 75C898 42 1001 51 1050 51C1115 51 1161 78 1210 34';
+function Thread(){
+ return <svg className="thread" viewBox="0 0 1200 150" preserveAspectRatio="none" fill="none" aria-hidden="true">
+   <path d={curve} stroke="#2b2721" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+   <path d={curve} pathLength="1" className="travel" stroke="#ff5924" strokeWidth="4" vectorEffect="non-scaling-stroke" />
+ </svg>
+}
 export default function Work(){
- const [active,setActive]=useState(0),[read,setRead]=useState(0);
- const drive=useRef(null),slot=useRef(null);
- const timer=useRef(null);
- useEffect(()=>()=>clearTimeout(timer.current),[]);
- const job=jobs[active],p=getProject(job.slug);
- function insert(i,e){
-   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-   const disk=e?.currentTarget.querySelector('.record');
-   if(disk&&!still){
-     const a=disk.getBoundingClientRect(),b=slot.current.getBoundingClientRect();
-     const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top-a.top;
-     disk.getAnimations().forEach(x=>x.cancel());
-     disk.animate([{transform:'none'},
-       {transform:'translateY(-13px) rotate(5deg)',offset:.15},
-       {transform:'translate('+dx+'px,'+(dy-a.height*.66)+'px) scale(.72)',offset:.44,opacity:1},
-       {transform:'translate('+dx+'px,'+(dy-a.height*.5)+'px) scale(.65,.02)',offset:.65,opacity:.2},
-       {transform:'translateY(12px)',opacity:0,offset:.7},
-       {transform:'none',opacity:1}],{duration:780,easing:'ease-in-out'});
-   }
-   setActive(i);setRead(n=>n+1);
-   clearTimeout(timer.current);
-   if(drive.current.getBoundingClientRect().top>innerHeight*.47){
-     timer.current=setTimeout(()=>drive.current?.scrollIntoView({block:'start',behavior:still?'instant':'smooth'}),still?0:450);
-   }
- }
- return <section className="archive">
-  <header className="archive-header">
-   <h1>Work, on disk<em>.</em></h1>
-   <p>Pick a disk to load a project.</p>
+ const [active,setActive]=useState(null),dialog=useRef(null),source=useRef(null);
+ const job=jobs[active],p=job&&getProject(job.slug);
+ function step(dir){setActive(i=>(i+dir+4)%4);dialog.current.scrollTop=0}
+ useEffect(()=>{
+   if(active===null||dialog.current.open)return;
+   dialog.current.showModal();
+ },[active]);
+ return <section className="journey">
+  <header>
+   <h1>My work<span>.</span></h1>
    <a className="script-link" target="_blank" rel="noopener noreferrer" href={profile.resume}>Full résumé</a>
   </header>
-  <div className="collection">{jobs.map((j,i)=><button type="button" className="disk" key={j.slug}
-      style={{'--tilt':[-6,4,-3,6][i]+'deg','--ink':inks[i]}} aria-pressed={i===active}
-      aria-label={'Load '+j.name+', '+labels[i]} aria-controls="loaded" onClick={e=>insert(i,e)}>
-      <span className="record"><Disk i={i} job={j}/></span>
-      <span className="diskname">{j.name}</span>
-  </button>)}</div>
-  <div className="reader" ref={drive}>
-    <div className="drive"><span className="slots"/><span className="led" key={read}/><span className="mouth" ref={slot}/>
-     <button type="button" aria-label="Load next disk" title="Next disk" onClick={()=>insert((active+1)%jobs.length)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15L12 4l9 11ZM3 17h18v3H3Z"/></svg></button>
-    </div>
-    <article id="loaded" aria-live="polite" aria-atomic="true">
-     <div key={read} className={'readout'+(job.media?' has-media':'')}>
-      <div className="specs">
-       <div><i style={{background:inks[active]}}/> DISK 0{active+1} / {job.date.toUpperCase()}</div>
-       <h2>{job.name}</h2><p>{job.role}</p>
-       <dl>{job.facts.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      </div>
-      <div className="abstract">
-       <p>{job.story}</p>
-       {p.clickable&&<a className="script-link" href={href.project(job.slug)}>Read the case study</a>}
-       {p.quote&&<blockquote>“{p.quote.text}”<cite>{p.quote.by}</cite></blockquote>}
-      </div>
-      {job.media&&<a className="evidence" href={href.project(job.slug)} aria-label={'See '+job.name+' case study'}>{job.media==='table'?<TableQA variant="card"/>:<img src={asset(job.media)} alt=""/>}</a>}
-      <ol className="process">{job.made.map(([id,text])=><li key={id}><Symbol id={id}/><span>{text}</span></li>)}</ol>
-     </div>
-    </article>
-    <button className="script-link" onClick={()=>{document.querySelector('.archive-header').scrollIntoView();document.querySelector('.disk[aria-pressed=true]').focus({preventScroll:true})}}>Back to disks</button>
+  <div className="track">
+   <Thread/>
+   {order.map((i,k)=><button type="button" className="stop" key={i} style={{'--level':[70,43,90,51][k],'--tilt':[-11,5,4,10][k]+'deg','--time':(-k*1.35)+'s','--accent':colors[i]}}
+      aria-haspopup="dialog" onClick={e=>{source.current=e.currentTarget;dialog.current.style.setProperty("--origin",(12.5+k*25)+"%");setActive(i)}}>
+      <span className="souvenir"><Art i={i}/></span>
+      <span className="junction" aria-hidden="true"/>
+      <span className="caption"><span>{dates[i]}</span><strong>{jobs[i].name}</strong><span>{focus[i]}</span></span>
+   </button>)}
   </div>
- </section>;
+  <p className="explore"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true"><path d="M6 5l5 16 3-7 7-3ZM2 9H0M4 3L2 1m8 2 1-3"/></svg> Pick an object to explore the story.</p>
+  <dialog ref={dialog} className="folio-sheet" aria-labelledby="jobTitle" onClose={()=>{setActive(null);source.current?.focus({preventScroll:true})}} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}} onKeyDown={e=>{if(e.key==='ArrowRight')step(-1);if(e.key==='ArrowLeft')step(1)}}>
+    {job&&<div className="leaf" style={{'--accent':colors[active]}}>
+      <header className="binder">
+       <button aria-label="Previous experience" onClick={()=>step(1)}>←</button>
+       <span>{dates[active]}</span>
+       <button aria-label="Next experience" onClick={()=>step(-1)}>→</button>
+       <button aria-label="Close experience" onClick={()=>dialog.current.close()}>×</button>
+      </header>
+      <article key={job.slug} aria-live="polite">
+       <div className="proof">
+        {job.media==='table'?<TableQA variant="case"/>:job.media?<img src={asset(job.media)} alt="Defensive lines reconstructed from match footage"/>:<Art i={active}/>}
+       </div>
+       <div className="account">
+        <h2 id="jobTitle">{job.name}</h2><h3>{job.role}</h3>
+        <p>{job.story}</p>
+        <dl>{job.facts.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        {p.clickable&&<a className="script-link" href={href.project(job.slug)}>Read the case study</a>}
+       </div>
+       <ol className="process">{job.made.map(([id,text])=><li key={id}><Symbol id={id}/><span>{text}</span></li>)}</ol>
+       {p.quote&&<blockquote>“{p.quote.text}”<cite>{p.quote.by}</cite></blockquote>}
+      </article>
+    </div>}
+  </dialog>
+ </section>
 }

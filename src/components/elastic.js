@@ -25,14 +25,11 @@ const edges=[
 ];
 function edge(p,offset=0){
   const u=((p.a+offset)%360+360)%360/15;
-  if(p.id==='disk'){
+  if(p.id==='tile'){
     const a=u*Math.PI/12;
     return p.size*.478*(Math.abs(Math.sin(a))+Math.abs(Math.cos(a)))
   }
-  if(p.id==='claude'){
-    const a=u*Math.PI/12;
-    return p.size*(.468*Math.abs(Math.sin(a))+.313*Math.abs(Math.cos(a))+.022)
-  }
+
   if(p.id==='keys'){
     const a=u*Math.PI/12;
     return p.size*(.48*Math.abs(Math.sin(a))+.16*Math.abs(Math.cos(a)))
