@@ -362,7 +362,7 @@ export const funItems = [
   { title: 'Taible', description: 'Describe a drill, watch it play out', tag: 'Mistral AI Worldwide Hackathon',
     categories: ['hackathon', 'football'], src: asset('/media/taible.jpg'), ratio: 1069 / 573, href: '#/work/taible', cursor: 'case-study', ctx: 'ball' },
   { title: 'This portfolio + AliLLM', description: 'This site, and a chatbot that answers questions about me', tag: 'Side project · React, canvas, Mistral',
-    categories: ['side project', 'agents'], src: asset('/media/portfolio-alillm.jpg'), ratio: 1440 / 900, cursorText: 'You are looking at it :)' },
+    categories: ['side project', 'agents'], src: asset('/media/portfolio-floating.webp'), ratio: 16 / 9, cursorText: 'You are looking at it :)' },
   { title: 'Sma3ni', description: 'Voice notes in Darija, routed to the right public service', tag: 'Side project · Voxtral, LIDstral, event-driven',
     categories: ['side project'], src: asset('/media/sma3ni-event-driven.png'), ratio: 3840 / 2160, href: '#/work/sma3ni', cursor: 'case-study' },
   { title: 'Next Radio', description: 'A radio channel run entirely by AI agents', tag: 'Paris AI Hackathon, with Adnane El Yazid',
