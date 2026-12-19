@@ -1,11 +1,18 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
+const CHAT_URL = 'https://alillm-proxy.aliamr3210.workers.dev/chat';
+
 /* Every VITE_* variable is compiled into the public bundle: refuse to build with anything that looks like a secret. */
 function noSecretsInBundle(env) {
   return {
     name: 'no-secrets-in-bundle',
-    config() {
+    config(_, { command }) {
+      // Only a public, credential-free URL may enter the deployed chat bundle.
+      if (command === 'build' && env.VITE_CHAT_ENDPOINT &&
+          env.VITE_CHAT_ENDPOINT !== CHAT_URL) {
+        throw new Error('Unapproved production chat URL. Check VITE_CHAT_ENDPOINT.');
+      }
       const leaked = Object.keys(env).filter((k) => /^VITE_.*(KEY|SECRET|TOKEN|PASSWORD|PRIVATE)/i.test(k));
       if (leaked.length) throw new Error(`Refusing to build: ${leaked.join(', ')} would be published in the client bundle. Keep secrets in the worker (worker/).`);
     },
@@ -14,18 +21,17 @@ function noSecretsInBundle(env) {
 
 /* Production-only Content-Security-Policy (dev needs inline scripts for React refresh). */
 function csp(env) {
-  let chat = '';
-  try { if (env.VITE_CHAT_ENDPOINT) chat = ` ${new URL(env.VITE_CHAT_ENDPOINT).origin}`; } catch { /* invalid URL: no extra origin */ }
+  const chat = env.VITE_CHAT_ENDPOINT ? ' ' + new URL(CHAT_URL).origin : '';
   const policy = [
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self' https://fonts.googleapis.com",
+    "style-src 'self'",
     "font-src 'self'",
     "img-src 'self' data:",
     "media-src 'self'",
     `connect-src 'self'${chat}`,
     "object-src 'none'",
-    "base-uri 'self'",
+    "base-uri 'none'",
     "form-action 'none'",
     'upgrade-insecure-requests',
   ].join('; ');

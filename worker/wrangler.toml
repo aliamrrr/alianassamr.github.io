@@ -9,7 +9,7 @@ compatibility_date = "2025-06-01"
 # Mistral model. The free plan allows ministral-8b-latest (2 req/min); on a paid plan switch to mistral-small-latest.
 MODEL = "ministral-8b-latest"
 # Exact origins allowed to call /chat (comma-separated, no trailing slash).
-ALLOWED_ORIGINS = "https://aliamrrr.github.io,http://localhost:5173,http://localhost:4173"
+ALLOWED_ORIGINS = "https://aliamrrr.github.io"
 
 # Exact rate limits (8/min per IP, 300/day site-wide) are counted in this Durable Object.
 [[durable_objects.bindings]]

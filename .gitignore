@@ -10,9 +10,11 @@ build/
 
 # Environment variables — NEVER commit these
 .env
-.env.local
-.env.*.local
-.env.production
+.env.*
+.dev.vars
+.dev.vars.*
+!.env.example
+!.dev.vars.example
 
 # Logs
 npm-debug.log*

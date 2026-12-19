@@ -22,5 +22,10 @@ Deployed at https://alillm-proxy.aliamr3210.workers.dev/chat. The model is set b
    - delete the old **secret** `VITE_MISTRAL_API_KEY`
 4. Push to `main`. The site build reads `VITE_CHAT_ENDPOINT` (a public URL, not a secret).
 
-For local dev, put `VITE_CHAT_ENDPOINT=https://alillm-proxy.<you>.workers.dev/chat` in `.env.local`.
-Until the endpoint is set, AliLLM shows an "offline" message instead of calling anything.
+For local development use a separate Worker with a development key and a local
+`ALLOWED_ORIGINS` override in `worker/.dev.vars`. Use a local HTTPS endpoint for
+the frontend. Production only accepts the GitHub Pages origin. CORS is a browser
+control, so keep the server-side limits enabled.
+
+Publishing the static frontend does not deploy this Worker. Run
+`npx wrangler deploy` from `worker/` after changes to the proxy.

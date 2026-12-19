@@ -132,6 +132,9 @@ export default function ChatPanel({ open, onClose, pending, onPendingHandled }) 
         while (turns.length && turns[0].role !== 'user') turns = turns.slice(1);
         const res = await fetch(CHAT_ENDPOINT, {
           method: 'POST',
+          credentials: 'omit',
+          redirect: 'error',
+          referrerPolicy: 'no-referrer',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ messages: turns }),
         });

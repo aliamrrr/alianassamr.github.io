@@ -10,6 +10,7 @@
  *  - model, token budget, temperature and system prompt fixed here, not by the client
  */
 import { DurableObject } from 'cloudflare:workers';
+import { readChatRequest } from './request.js';
 import SYSTEM_PROMPT from '../../src/data/systemPrompt.js';
 
 const PER_IP_LIMIT = 8;          // questions per minute per visitor
@@ -32,7 +33,6 @@ const allow = (env, key, limit, windowMs) => env.CHAT_DO_LIMITER.get(env.CHAT_DO
 
 const DEFAULT_MODEL = 'ministral-8b-latest'; // override with the MODEL var in wrangler.toml
 const MAX_TOKENS = 450;
-const MAX_BODY_BYTES = 24_000;
 const MAX_MESSAGES = 12;
 const MAX_USER_CHARS = 400;
 const MAX_ASSISTANT_CHARS = 4_000;
@@ -60,15 +60,9 @@ export default {
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
     if (!(await allow(env, `ip:${ip}`, PER_IP_LIMIT, PER_IP_WINDOW))) return json(429, { error: 'rate_limited' });
 
-    if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json')) return json(415, { error: 'unsupported_media_type' });
-    const declared = Number(request.headers.get('Content-Length') || 0);
-    if (declared > MAX_BODY_BYTES) return json(413, { error: 'too_large' });
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) return json(413, { error: 'too_large' });
-
-    let body;
-    try { body = JSON.parse(raw); } catch { return json(400, { error: 'invalid_json' }); }
-    const messages = validateMessages(body?.messages);
+    const input = await readChatRequest(request);
+    if (input.error) return json(input.status, { error: input.error });
+    const messages = validateMessages(input.body?.messages);
     if (!messages) return json(400, { error: 'invalid_messages' });
     // only requests that will reach Mistral count toward the site-wide daily cap
     if (!(await allow(env, 'global', DAILY_CAP, DAY))) return json(429, { error: 'daily_cap' });
@@ -77,6 +71,7 @@ export default {
     try {
       upstream = await fetch('https://api.mistral.ai/v1/chat/completions', {
         method: 'POST',
+        redirect: 'error',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.MISTRAL_API_KEY}` },
         body: JSON.stringify({ model: env.MODEL || DEFAULT_MODEL, messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages], max_tokens: MAX_TOKENS, temperature: 0.2 }),
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
