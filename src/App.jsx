@@ -5,6 +5,8 @@ import { useRoute, href } from './hooks/useRoute';
 import { asset } from './utils/asset';
 import { profile, getProject } from './data/content';
 import { motion, useReducedMotion } from 'framer-motion';
+import { Birds } from './components/Inklings';
+import AskButton from './components/AskButton';
 import Footer from './components/Footer';
 import PointerTrail from './components/PointerTrail';
 import About from './components/About';
@@ -22,7 +24,7 @@ const Work = lazy(() => import('./pages/Work'));
 const nav = [
   ['about', 'About Me'],
   ['fun', 'Fun'],
-  ['work', 'Works'],
+  ['work', 'Work'],
   ['contact', 'Contact'],
 ];
 const external = { target: '_blank', rel: 'noopener noreferrer' };
@@ -86,13 +88,7 @@ function Header({ page, ask, night }) {
           </a>
         ))}
       </nav>
-      <button className="ask-link" onClick={ask} aria-label="Ask AliLLM">
-        <svg width="26" height="25" viewBox="0 0 26 25" aria-hidden="true">
-          <path d="M12 1C4 1 1 4 1 11q0 7 7 9v4l6-4C28 20 29 1 12 1Z" fill="#20201f" />
-          <path d="M7 10v2m5-2v2m5-2v2" stroke="white" strokeWidth="2.4" strokeLinecap="round" />
-        </svg>
-        <span>Ask AliLLM</span>
-      </button>
+      <AskButton onClick={ask} />
     </header>
   );
 }
@@ -195,7 +191,7 @@ export default function App() {
     clear = useCallback(() => setPending(null), []);
   const [gravity, toggle] = useState(false);
   const reduce = useReducedMotion(),
-    dark = page === 'work',
+    dark = page === 'fun',
     home = page === 'about' || page === 'home';
   useLayoutEffect(() => {
     document.title =
@@ -214,6 +210,12 @@ export default function App() {
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, []);
+  const section =
+    page === 'project'
+      ? ['rbfa', 'alten', 'sopra', 'atos'].includes(slug)
+        ? 'work'
+        : 'fun'
+      : page;
   let content;
   if (home)
     content = (
@@ -249,18 +251,9 @@ export default function App() {
     );
   return (
     <>
-      <PointerTrail />
-      <Header
-        night={dark}
-        page={
-          page === 'project'
-            ? ['rbfa', 'alten', 'sopra', 'atos'].includes(slug)
-              ? 'work'
-              : 'fun'
-            : page
-        }
-        ask={ask}
-      />
+      <PointerTrail section={section} />
+      <Birds page={page} hidden={chat} />
+      <Header night={dark} page={section} ask={ask} />
       <SelectionAsk
         onAsk={(text) => {
           setPending(text);
@@ -269,12 +262,13 @@ export default function App() {
       />
       <motion.main
         key={home ? 'home' : route.key}
-        initial={reduce || home ? false : { opacity: 0, y: 14 }}
+        className={dark ? 'fun-screen' : page === 'work' ? 'original-work' : undefined}
+        initial={reduce || home || dark ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
       >
         <Suspense fallback={<div className="loading">Loading…</div>}>{content}</Suspense>
-        <Footer full={page === 'contact'} />
+        {!dark && <Footer full={page === 'contact'} />}
       </motion.main>
       {!reduce && !home && (
         <div

@@ -1,50 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-
-// The fox faces left. Separate joints let the paws, ears and brush move independently.
-function Fennec() {
-  return (
-    <svg className="fox" viewBox="0 0 158 109" aria-hidden="true">
-      <g className="brush">
-        <path d="M89 76Q109 83 117 61C123 44 117 39 134 27L132 32Q142 24 147 12Q161 47 146 72L152 68Q134 105 93 92Z" />
-        <path
-          fill="currentColor"
-          d="M119 56Q119 37 134 27L132 32Q142 24 147 12Q154 31 152 51L144 44L141 57L134 49L127 61L125 51Z"
-        />
-        <path d="M108 86Q122 84 127 72M117 88L125 84" />
-      </g>
-      <path
-        fill="currentColor"
-        d="M49 73L61 73L51 99Q53 105 39 104Q36 100 44 97ZM77 74L92 78L88 99Q91 106 76 104Q74 99 81 97Z"
-      />
-      <path d="M34 65Q39 76 47 81Q49 87 49 98Q39 106 58 104L61 86Q73 91 89 87L96 99Q87 106 106 104L108 92Q115 72 102 62Q88 52 65 54Z" />
-      <path d="M60 86L59 79M89 87L86 80M62 64L58 70M68 64L63 71" />
-      <g className="muzzle">
-        <path d="M19 48Q3 24 9 8Q28 10 38 39Z" />
-        <path fill="currentColor" d="M19 39Q13 28 13 16Q22 21 28 34Z" />
-        <path d="M6 61Q14 58 19 43Q24 34 37 34Q48 29 62 45L70 43L67 51L74 56L67 57Q59 75 37 75Q21 77 6 61Z" />
-        <path className="ear" d="M37 39Q39 10 72 4C74 24 66 40 56 48" />
-        <path fill="currentColor" d="M43 35Q50 16 67 11Q65 34 54 41L56 35L51 38L51 33Z" />
-        <path d="M17 66Q26 68 33 60M39 59L51 55M40 63L53 64M25 46L31 43" />
-        <path fill="currentColor" d="M3 60Q6 57 13 60Q9 70 3 60Z" />
-        <ellipse className="blink" cx="30" cy="53" rx="2.7" ry="3.9" fill="currentColor" />
-      </g>
-    </svg>
-  );
-}
-
-function Swallow() {
-  return (
-    <svg className="swallow" viewBox="0 0 118 92" aria-hidden="true">
-      <path className="wing far" fill="currentColor" d="M39 51Q31 26 6 5Q44 19 57 48Z" />
-      <path fill="currentColor" d="M59 48Q80 52 112 31L88 56L116 72Q85 69 60 63Z" />
-      <path d="M10 55L18 50Q28 33 46 45Q63 52 84 55Q63 74 40 71Q25 70 18 57Z" />
-      <path fill="currentColor" d="M9 55L18 50Q28 33 46 45L73 54L50 57Q44 53 33 58Q27 52 9 55Z" />
-      <circle cx="27" cy="49" r="2" fill="white" stroke="none" />
-      <path className="wing" d="M42 54Q46 27 93 4L73 30L81 26L65 42L71 40Q62 53 51 58" />
-      <path d="M38 71L33 76H28M45 71L41 78H36M42 65L46 64" />
-    </svg>
-  );
-}
+import { useReducedMotion } from 'framer-motion';
+import { startFlock } from './flock';
+import '../styles/birds.css';
 
 export function Greeting() {
   const root = useRef(null);
@@ -72,26 +29,68 @@ export function Greeting() {
       Hello
       <span key={take} className={take ? 'story play' : 'story'}>
         <span className="sign">!</span>
-        <span className="pad">
-          <Fennec />
-        </span>
-        <span className="swoop">
-          <Swallow />
-        </span>
       </span>
     </button>
   );
 }
 
-export function Travellers() {
+// Common joints keep both silhouettes aligned at the feet and the beak.
+function Bird({ swift }) {
   return (
-    <div className="wander" aria-hidden="true">
-      <div>
-        <Fennec />
-      </div>
-      <div>
-        <Swallow />
-      </div>
+    <div className="ink-bird">
+      <svg viewBox="0 0 64 48">
+        <g className="feathers">
+          <path d="M22 35l-1 7h-5m14-8 1 8h-5" fill="none" />
+          {swift ? (
+            <>
+              <path className="fan" fill="currentColor" d="M34 28Q48 25 61 14L50 29L62 36L35 33Z" />
+              <path d="M6 27Q11 19 18 18C29 16 32 27 47 28Q30 46 12 33Z" />
+              <path fill="currentColor" d="M2 27L9 24Q17 12 28 21L41 27L23 29Q15 25 2 27Z" />
+              <path d="M19 30Q16 34 12 32" stroke="var(--ink-color)" />
+              <path className="pinion" d="M24 28Q32 17 51 18L41 24H46Q34 34 26 32" />
+              <path d="M31 27L39 23M34 29L40 26" strokeWidth="1.25" />
+            </>
+          ) : (
+            <>
+              <path className="fan" fill="currentColor" d="M37 24l21-10-6 10 5 1-16 7Z" />
+              <path d="M8 24Q9 9 23 10Q38 11 44 31C32 45 9 40 8 24Z" />
+              <path fill="currentColor" d="M3 23L9 21Q14 5 28 12L33 17Q23 19 20 24L12 26Z" />
+              <path d="M19 11L17 6M22 11L24 5M14 30L18 29" fill="none" />
+              <path className="pinion" d="M25 25Q32 17 48 28L44 29L47 33Q31 38 25 28Z" />
+              <path d="M31 28l9 3M35 26l5 2" strokeWidth="1.5" />
+            </>
+          )}
+          <circle
+            className="bird-eye"
+            cx="16"
+            cy={swift ? 22 : 18}
+            r="1.95"
+            stroke="none"
+            fill="var(--plumage)"
+          />
+        </g>
+        <path
+          className="tweet"
+          d="M3 17l-5-3m9-1L5 8M2 21H-4"
+          stroke="var(--ink-color)"
+          fill="none"
+        />
+      </svg>
+    </div>
+  );
+}
+
+export function Birds({ page, hidden }) {
+  const ref = useRef(null);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (!hidden && !reduced) return startFlock(ref.current);
+  }, [hidden, reduced, page]);
+  if (hidden || reduced) return null;
+  return (
+    <div className={'flock' + (page === 'fun' ? ' nocturnal' : '')} aria-hidden="true" ref={ref}>
+      <Bird swift />
+      <Bird />
     </div>
   );
 }

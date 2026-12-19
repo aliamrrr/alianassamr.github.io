@@ -8,7 +8,7 @@ const social = (name) => socials.find((item) => item.label === name).href;
 const links = [
   ['About me', href.about, 'leaf', 1, 1, 4],
   ['Fun', href.fun, 'berry', 2, 2, 4],
-  ['Works', href.work, 'azure', 1, 3, 4],
+  ['Work', href.work, 'azure', 1, 3, 4],
   ['Journal', href.journal, 'mint', 5, 3, 3],
   ['Résumé', profile.resume, 'peach', 1, 4, 4],
   ['Up ↑', null, 'orange', 9, 3, 3],

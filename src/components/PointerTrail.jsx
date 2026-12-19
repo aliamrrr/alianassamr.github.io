@@ -3,7 +3,22 @@ import { useReducedMotion } from 'framer-motion';
 
 const lifetime = 155;
 const maxPoints = 20;
-export default function PointerTrail() {
+export const avatarInk = { about: '#00d85a', fun: '#fa167f', work: '#108dfb', contact: '#ff6a00' };
+export default function PointerTrail({ section }) {
+  const color = avatarInk[section] || (section === 'avatars' ? avatarInk.fun : avatarInk.about);
+  useEffect(() => {
+    const root = document.documentElement;
+    const square = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"><path fill="${color}" d="M0 0h14v14H0z"/></svg>`;
+    root.style.setProperty(
+      '--ink-cursor',
+      'url("data:image/svg+xml,' + encodeURIComponent(square) + '") 7 7, auto',
+    );
+    root.style.setProperty('--ink-color', color);
+    return () => {
+      root.style.removeProperty('--ink-cursor');
+      root.style.removeProperty('--ink-color');
+    };
+  }, [color]);
   const line = useRef(null);
   const reduce = useReducedMotion();
   useEffect(() => {

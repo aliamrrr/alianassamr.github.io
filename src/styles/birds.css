@@ -1,0 +1,103 @@
+.flock {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 39;
+  overflow: hidden;
+  color: #0c0c0d;
+  --plumage: #fff;
+}
+.flock.nocturnal {
+  color: white;
+  --plumage: #0b0b0b;
+}
+.ink-bird {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateX(-100%);
+  width: clamp(26px, 2.4vw, 39px);
+  will-change: transform;
+}
+.ink-bird svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: var(--plumage);
+  stroke: currentColor;
+  stroke-width: 2.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ink-bird .bird-eye,
+.ink-bird .pinion,
+.ink-bird .fan,
+.ink-bird .tweet {
+  transform-box: fill-box;
+}
+.bird-eye {
+  transform-origin: center;
+  animation: little-blink 3.2s infinite;
+}
+.pinion,
+.fan {
+  transform-origin: 5% 55%;
+}
+.ink-bird .fan {
+  animation: ruffle 2s infinite;
+}
+.ink-bird .tweet {
+  opacity: 0;
+}
+.ink-bird[data-pose='flight'] .pinion {
+  animation: wingbeat 0.16s ease-in-out infinite alternate;
+}
+.ink-bird[data-pose='sing'] .tweet {
+  animation: chirp 0.22s ease-out infinite;
+}
+.ink-bird:nth-child(2) .pinion {
+  animation-duration: 0.12s;
+}
+@keyframes little-blink {
+  0%,
+  79%,
+  86%,
+  100% {
+    scale: 1;
+  }
+  82% {
+    scale: 1 0.06;
+  }
+}
+@keyframes ruffle {
+  0%,
+  58%,
+  85%,
+  100% {
+    rotate: 0deg;
+  }
+  68%,
+  78% {
+    rotate: -16deg;
+  }
+  73% {
+    rotate: 7deg;
+  }
+}
+@keyframes wingbeat {
+  from {
+    transform: rotate(-51deg) scale(1.48, 1.15);
+  }
+  to {
+    transform: rotate(43deg) scale(1.15, 0.85);
+  }
+}
+@keyframes chirp {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: -5px -5px;
+  }
+}

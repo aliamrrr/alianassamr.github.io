@@ -1,4 +1,3 @@
-import {Travellers} from "./Inklings";
 import {useState} from 'react';
 import {asset} from '../utils/asset';
 import PixelPaper from './PixelPaper';
@@ -23,7 +22,6 @@ export default function About(){
  const active=over??pin,item=memories[active]??intro;
  return <section className="keepsakes" tabIndex="-1" id="about" aria-label="About me">
   <div className="paperboard">
-    <Travellers/>
     <PixelPaper/>
     <div className="memory" aria-live="polite">
      <div key={active} className="snapshot">{item.photo?<img alt={item.alt} loading="lazy" src={asset('/media/'+item.photo)}/>:<Token id={item.token}/>}</div>
