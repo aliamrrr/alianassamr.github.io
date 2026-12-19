@@ -10,7 +10,7 @@ const memories=[
  {id:3,name:'France',title:'From Meknès to Nantes',token:16,
   text:<>I grew up in Meknès. These days I live in Nantes. My imaginary Moroccan–French breakfast is <b>mint tea and a croissant.</b></>},
  {id:'embedding',name:'Curiosity',title:'Always curious',photo:'devoxx-morocco.jpg',alt:'Devoxx Morocco',
-  text:<>I’m always reading about AI. When a new model comes out, my first question is usually <b>“What can I try with it?”</b></>},
+  text:<>I keep up with <b>AI research</b> by reading papers and trying new models. I’m especially curious about how they represent meaning.</>},
  {id:11,name:'Hackathons',title:'Give me a weekend',photo:'paris-ai-hackathon.jpg',alt:'At the Paris AI Hackathon',
   text:<>I love <b>hackathons.</b> My favourite part is when a wild idea turns into something the whole team can finally try.</>},
  {id:0,name:'Football',title:'A little obsessed',photo:'stadium-allianz-arena.jpg',alt:'A match day in Munich',

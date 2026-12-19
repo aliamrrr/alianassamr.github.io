@@ -1,3 +1,5 @@
+import '@winkfold/avatars/styles/blocks.css';
+import {BlocksAvatar} from '@winkfold/avatars/blocks';
 import { useState, useRef, useEffect, useLayoutEffect, useCallback, lazy, Suspense } from 'react';
 import { useRoute, href } from './hooks/useRoute';
 import { asset } from './utils/asset';
@@ -14,14 +16,12 @@ const Work=lazy(()=>import('./pages/Work'));
 
 const nav=[['about','About Me'],['fun','Fun'],['work','Work'],['contact','Contact']];
 const external={target:'_blank',rel:'noopener noreferrer'};
+const faces={about:'wink-swagger',fun:'starry-beam',work:'curious-tilt',contact:'thoughtful-hm'};
 function NavMark({item}){
- const art={
-  about:<><path d="M12 2C-.7 2-1 22 12 22S25 2 12 2Z" fill="#ffda57"/><path d="M9 8v3m6-3v3m-8 3q5 7 10 0"/></>,
-  fun:<path fill="#ff784c" d="M13 1l1 7 7-4-4 7 6 2-7 2 3 6-6-4-3 6-1-7-7 3 5-6-6-3 7-1-2-6 5 5Z"/>,
-  work:<><path d="M8 7V4h8v4"/><path d="M2 7h20v14H2Z" fill="#96c7ff"/><path d="M2 11Q12 16 22 11M11 12h2v4h-2Z"/></>,
-  contact:<><path d="M1 6h22v14H1Z" fill="#99e0bc"/><path d="M2 7l10 8L22 7M2 19l7-7m13 7-7-7"/></>
- };
- return <svg viewBox="0 0 24 24" className="navmark" stroke="currentColor" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{art[item]}</svg>
+ const reduced=useReducedMotion();
+ return <BlocksAvatar className="navmark" avatar={'blocks/'+faces[item]}
+   size={34} embedStyles={false} shape="squircle" motion={reduced?'off':'hover'} interactive={!reduced}
+   aria-hidden="true" focusable="false" role="presentation" tabIndex={-1}/>;
 }
 function Header({page,ask}){
  const home=page==='home'||page==='about';

@@ -47,9 +47,13 @@ const jobs=[
 
 
 
+const logos=['/sopra steria next logo.png','/alten logo.svg','/rbfa logo.png','/assurance-maladie.svg'];
+function CompanyLogo({i}){
+ return <img className={'brand-art mark-'+i} src={asset(logos[i])} alt="" draggable="false"/>;
+}
 const dates=['Oct 2025 – Now','Apr – Sep 2025','Dec 2024 – Mar 2025','Sep – Dec 2024'];
 const focus=['AI agents','Language models','Computer vision','Software engineering'];
-const colors=['#f6531b','#255bcf','#b12f37','#087854'];
+const colors=['#f6531b','#255bcf','#b12f37','#0c419a'];
 const order=[3,2,1,0];
 const curve='M-10 87 C68 40 95 70 150 70C215 70 288 132 320 79C343 33 267 37 301 78C337 126 391 43 450 43C561 43 582 135 750 90C828 69 863 29 906 70C942 108 871 123 887 75C898 42 1001 51 1050 51C1115 51 1161 78 1210 34';
 function Thread(){
@@ -73,20 +77,21 @@ export default function Work(){
   </header>
   <div className="track">
    <Thread/>
-   {order.map((i,k)=><button type="button" className="stop" key={i} style={{'--level':[70,43,90,51][k],'--tilt':[-11,5,4,10][k]+'deg','--time':(-k*1.35)+'s','--accent':colors[i]}}
+   {order.map((i,k)=><button type="button" className="stop" key={i} style={{'--level':[70,43,90,51][k],'--tilt':[-5,5,-4,4][k]+'deg','--time':(-k*1.35)+'s','--accent':colors[i]}}
       aria-haspopup="dialog" onClick={e=>{source.current=e.currentTarget;dialog.current.style.setProperty("--origin",(12.5+k*25)+"%");setActive(i)}}>
-      <span className="souvenir"><Art i={i}/></span>
+      <span className="souvenir"><CompanyLogo i={i}/></span>
       <span className="junction" aria-hidden="true"/>
       <span className="caption"><span>{dates[i]}</span><strong>{jobs[i].name}</strong><span>{focus[i]}</span></span>
    </button>)}
   </div>
-  <p className="explore"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true"><path d="M6 5l5 16 3-7 7-3ZM2 9H0M4 3L2 1m8 2 1-3"/></svg> Pick an object to explore the story.</p>
+  <p className="explore"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true"><path d="M6 5l5 16 3-7 7-3ZM2 9H0M4 3L2 1m8 2 1-3"/></svg> Select a logo to explore my role.</p>
   <dialog ref={dialog} className="folio-sheet" aria-labelledby="jobTitle" onClose={()=>{setActive(null);source.current?.focus({preventScroll:true})}} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}} onKeyDown={e=>{if(e.key==='ArrowRight')step(-1);if(e.key==='ArrowLeft')step(1)}}>
     {job&&<div className="leaf" style={{'--accent':colors[active]}}>
       <header className="binder">
        <button aria-label="Previous experience" onClick={()=>step(1)}>←</button>
        <span>{dates[active]}</span>
        <button aria-label="Next experience" onClick={()=>step(-1)}>→</button>
+       <CompanyLogo i={active}/>
        <button aria-label="Close experience" onClick={()=>dialog.current.close()}>×</button>
       </header>
       <article key={job.slug} aria-live="polite">

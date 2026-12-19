@@ -1,4 +1,4 @@
-import {useEffect,useLayoutEffect,useRef,useState,useId} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {asset} from '../utils/asset';
 import {startScene} from './elastic';
 
@@ -6,7 +6,7 @@ import {startScene} from './elastic';
 const items=[
  ['Leather football',0,[9,15,11.3],[13,13,22],-12,.43],
  ['Croissant in France',3,[28,25,9.3],[39,24,17],-8,.38],
- ['Word embeddings','embedding',[61,20,12.4],[79,19,25],-6,.45],
+ ['Word embeddings','embedding',[61,19,13.8],[79,19,27],-4,.45],
  ['Moroccan zellige','tile',[84,16,8.2],[15,33,15],14,.51],
  ['Bab Mansour in Meknès',4,[9,51,10.9],[14,76,21],-10,.41],
  ['Sticker MacBook',9,[89,52,13.2],[82,80,25],-9,.47],
@@ -20,32 +20,41 @@ const items=[
  ['Git branches','branch',[73,35,3.8],[13,88,8],13,.42],
  ['Paper plane','plane',[60,79,4.5],null,-12,.42]
 ];
-// A little neighborhood in vector space. Each shared SVG instance has its own paint IDs.
+// Illustrative embedding projection. The same geometry is reused in the profile.
+const clouds=[
+ [69,94,32,14,-.52,'#1c5ccd'],
+ [157,55,34,13,.44,'#ec4d19'],
+ [132,141,34,14,-.34,'#058676']
+];
 export function Embedding(){
- const prefix=useId().replace(/:/g,'');
- const stops=[['#ffef9a','#ffaf23','#fa6412','#af3904'],['#cffefa','#68e3ce','#0fa6a7','#05687c'],['#fff2ff','#ceb0ff','#9063fb','#4a38c1']];
- return <svg className="diagram vectors" viewBox="0 0 220 204" aria-hidden="true">
-  <defs>{stops.map((colors,i)=><radialGradient id={prefix+i} key={i} cx=".34" cy=".23" r=".83">
-   {colors.map((c,k)=><stop key={c} offset={[0,.42,.88,1][k]} stopColor={c}/>)}
-  </radialGradient>)}</defs>
-  <g stroke="#48403c" fill="none" strokeLinecap="round" strokeLinejoin="round">
-   <path d="M12 167L104 131L205 177M104 131V12M97 22L104 11L111 22M195 165L207 178L190 179M20 157L11 168L25 170" strokeWidth="2.6"/>
-   <path d="M52 119v32L142 193L184 169M162 74V157L73 191L25 163M52 121L160 65L127 146Z" strokeWidth="2" strokeDasharray="3 5"/>
+ return <svg className="diagram vectors" viewBox="0 0 220 202" aria-hidden="true" strokeLinejoin="round">
+  <g fill="none" stroke="#a4acb5" strokeWidth=".8" opacity=".8">
+   {Array.from({length:6},(_,i)=><path key={i} d={'M'+(15+i*19)+' '+(149+i*9)+'l92 -44M'+(15+i*18.4)+' '+(149-i*8.8)+'l95 45'}/>)}
   </g>
-  {[[50,106,38,-13],[160,67,43,12],[125,147,44,4]].map(([x,y,r,a],i)=><g key={i} transform={'translate('+x+' '+y+') rotate('+a+') scale('+r/40+')'}>
-   <g className={'vector vec'+i}>
-    <circle r="40" fill={'url(#'+prefix+i+')'} stroke={stops[i][3]} strokeWidth=".7"/>
-    <path d="M-31 -14Q-24 -30 -10 -32" stroke="#fff" strokeWidth="5" strokeLinecap="round" fill="none" opacity=".8"/>
-    <circle cx="-3" cy="-33" r="2.5" fill="#fff"/><path d="M-21 29Q0 45 26 24" fill="none" stroke="#fff" opacity=".32" strokeWidth="2"/>
-    {[-1,1].map(k=><g key={k}>
-      <g className="pupils"><ellipse cx={k*14} cy="0" rx="4.3" ry="7.5" fill="#201a29"/><circle cx={k*14-1} cy="-3" r="1.65" fill="white"/></g>
-      <ellipse cx={k*22} cy="10" rx="6.8" ry="3.3" fill="#ff7982" opacity=".72"/>
-    </g>)}
-    <path d={i===2?'M-6 10Q0 22 6 10Z':'M-6 10Q0 18 6 10'} stroke="#27212b" fill={i===2?'#472444':'none'} strokeWidth="2.7" strokeLinecap="round"/>
-   </g>
+  <g stroke="#252932" fill="none" strokeWidth="2.1" strokeLinecap="round">
+   <path d="M107 13V105L10 151M100 22L107 11L114 22M17 139L9 152L24 153M107 105L207 152L191 153M207 152L200 139"/>
+  </g>
+  <g stroke="#50555b" strokeWidth="1.25" fill="none" strokeDasharray="4 4">
+   <path d="M69 94V135L158 95V55M132 141V181L158 168M107 57L158 81"/>
+  </g>
+  {clouds.map(([x,y,a,b,r,color],k)=><g key={color} fill={color} transform={'translate('+x+' '+y+') rotate('+(r*57.3)+')'}>
+    <ellipse rx={a+6} ry={b+6} fillOpacity=".06" stroke={color} strokeOpacity=".6" strokeDasharray="3 4"/>
+    {Array.from({length:33},(_,i)=>{
+      const t=i*2.39996+k,d=Math.sqrt(i/32);
+      return <circle key={i} cx={a*Math.cos(t)*d} cy={b*Math.sin(t)*d}
+       r={i%4===0?2.9:2.05} opacity={.48+(i%6)*.1}/>;
+    })}
   </g>)}
-  <path d="M51 18Q51 40 33 42Q50 42 51 60Q54 41 71 42Q52 39 51 18ZM194 101Q194 115 183 116Q195 117 194 130Q196 118 207 116Q196 114 194 101Z" stroke="#21152a" strokeWidth="2" fill="#ffde47"/>
- </svg>
+  <g className="direction" stroke="#171819" fill="none" strokeWidth="2.4" strokeLinecap="round">
+    <path d="M107 105L158 55L144 58M158 55L155 69"/>
+    <circle cx="107" cy="105" r="3" fill="#171819"/>
+    <circle cx="158" cy="55" r="5" strokeWidth="2" fill="#fff"/>
+  </g>
+  <g fill="#131623" fontFamily="DM Sans" fontSize="18" fontWeight="700">
+   <text x="156" y="22">v<tspan dy="4" fontSize="13">i</tspan></text>
+   <text x="4" y="173">e₁</text><text x="197" y="173">e₂</text><text x="78" y="23">e₃</text>
+  </g>
+ </svg>;
 }
 export function Token({id}){
  if(id==='embedding')return <Embedding/>;
