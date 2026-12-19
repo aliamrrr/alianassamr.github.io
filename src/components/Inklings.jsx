@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import { Flyer, birdScale } from './flight';
 import { startFlock } from './flock';
 import '../styles/birds.css';
 
@@ -34,49 +35,90 @@ export function Greeting() {
   );
 }
 
-// Common joints keep both silhouettes aligned at the feet and the beak.
-function Bird({ swift }) {
+// The courier is mounted in the project link itself. This keeps the feet,
+// bill and paper in the same frame of reference, including while zooming.
+export function Courier({ paused }) {
+  const ref = useRef(null);
+  const reduced = useReducedMotion();
+  const pause = useRef(paused);
+  pause.current = paused;
+  useEffect(() => {
+    const holder = ref.current,
+      canvas = holder.querySelector('canvas'),
+      note = holder.querySelector('.pick-note');
+    const bird = new Flyer(
+      canvas,
+      false,
+      birdScale(),
+      Math.min(innerWidth * 0.36, 380),
+      -Math.min(innerHeight * 0.18, 155),
+    );
+    const stance = () => ({ x: 0, y: 0 });
+    let frame,
+      previous = performance.now(),
+      time = 0,
+      angle = -12,
+      velocity = 0,
+      resting = false;
+    bird.fly(stance, 0, { duration: 1450, face: -1, arc: 0.55 });
+    function paint(now) {
+      const fixed = reduced || pause.current;
+      const dt = Math.max(0.001, Math.min(0.045, (now - previous) / 1000));
+      previous = now;
+      if (!fixed) time += dt * 1000;
+      if (fixed && !resting) time = Math.max(time, bird.plan.end + 450);
+      if (!resting || !fixed) {
+        bird.render(time, dt, { carrying: true, still: fixed });
+        const { x, y } = bird.bill;
+        const progress = Math.min(1, Math.max(0, (time - bird.plan.end + 100) / 360));
+        // A folded scrap opens from the exact tip of the beak, then settles.
+        const unfold = progress * progress * (3 - 2 * progress);
+        const target = fixed
+          ? 4
+          : 4 + (1 - unfold) * (Math.sin(time * 0.023) * 8 - 21) + Math.sin(time * 0.003) * 1.25;
+        velocity += ((target - angle) * 117 - velocity * 13) * dt;
+        angle = fixed ? 4 : angle + velocity * dt;
+        note.style.transform =
+          'translate3d(' +
+          (bird.x + x + 1) +
+          'px,' +
+          (bird.y + y) +
+          'px,0) rotate(' +
+          angle +
+          'deg) scale(' +
+          (0.16 + 0.84 * unfold) +
+          ',' +
+          (0.55 + 0.45 * unfold) +
+          ')';
+        note.firstElementChild.style.opacity = unfold;
+        const arrived = unfold === 1 ? 'yes' : 'no';
+        if (holder.dataset.arrived !== arrived) holder.dataset.arrived = arrived;
+        resting = fixed;
+      }
+      if (!reduced) frame = requestAnimationFrame(paint);
+    }
+    function resize() {
+      bird.resize(birdScale());
+      resting = false;
+      if (reduced) paint(performance.now());
+    }
+    paint(previous);
+    window.addEventListener('resize', resize);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', resize);
+    };
+  }, [reduced]);
   return (
-    <div className="ink-bird">
-      <svg viewBox="0 0 64 48">
-        <g className="feathers">
-          <path d="M22 35l-1 7h-5m14-8 1 8h-5" fill="none" />
-          {swift ? (
-            <>
-              <path className="fan" fill="currentColor" d="M34 28Q48 25 61 14L50 29L62 36L35 33Z" />
-              <path d="M6 27Q11 19 18 18C29 16 32 27 47 28Q30 46 12 33Z" />
-              <path fill="currentColor" d="M2 27L9 24Q17 12 28 21L41 27L23 29Q15 25 2 27Z" />
-              <path d="M19 30Q16 34 12 32" stroke="var(--ink-color)" />
-              <path className="pinion" d="M24 28Q32 17 51 18L41 24H46Q34 34 26 32" />
-              <path d="M31 27L39 23M34 29L40 26" strokeWidth="1.25" />
-            </>
-          ) : (
-            <>
-              <path className="fan" fill="currentColor" d="M37 24l21-10-6 10 5 1-16 7Z" />
-              <path d="M8 24Q9 9 23 10Q38 11 44 31C32 45 9 40 8 24Z" />
-              <path fill="currentColor" d="M3 23L9 21Q14 5 28 12L33 17Q23 19 20 24L12 26Z" />
-              <path d="M19 11L17 6M22 11L24 5M14 30L18 29" fill="none" />
-              <path className="pinion" d="M25 25Q32 17 48 28L44 29L47 33Q31 38 25 28Z" />
-              <path d="M31 28l9 3M35 26l5 2" strokeWidth="1.5" />
-            </>
-          )}
-          <circle
-            className="bird-eye"
-            cx="16"
-            cy={swift ? 22 : 18}
-            r="1.95"
-            stroke="none"
-            fill="var(--plumage)"
-          />
-        </g>
-        <path
-          className="tweet"
-          d="M3 17l-5-3m9-1L5 8M2 21H-4"
-          stroke="var(--ink-color)"
-          fill="none"
-        />
-      </svg>
-    </div>
+    <span className="courier" ref={ref} aria-hidden="true">
+      <canvas className="ink-bird" />
+      <span className="pick-note">
+        <span>
+          My pick
+          <i />
+        </span>
+      </span>
+    </span>
   );
 }
 
@@ -87,10 +129,11 @@ export function Birds({ page, hidden }) {
     if (!hidden && !reduced) return startFlock(ref.current);
   }, [hidden, reduced, page]);
   if (hidden || reduced) return null;
+  // On Fun, the sparrow is already inside CatchBall. Only the swallow tours.
   return (
     <div className={'flock' + (page === 'fun' ? ' nocturnal' : '')} aria-hidden="true" ref={ref}>
-      <Bird swift />
-      <Bird />
+      <canvas className="ink-bird" />
+      {page !== 'fun' && <canvas className="ink-bird" />}
     </div>
   );
 }

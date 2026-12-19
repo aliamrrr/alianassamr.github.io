@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { funItems } from '../data/content';
+import { Courier } from './Inklings';
 import Preview from './Preview';
 
 function Cover({ item }) {
@@ -28,14 +29,17 @@ function useReel(ref, paused) {
     const stage = ref.current,
       frames = [...stage.children];
     let raf, previous;
+    const tilt = () =>
+      innerHeight < 591 && innerWidth > innerHeight ? 0.17 : innerWidth < 380 ? 0.24 : 0.5;
     function paint(time) {
       if (previous !== undefined) phase.current += Math.min(50, time - previous) * 0.000095;
       previous = time;
+      const slope = tilt();
       frames.forEach((frame, i) => {
         const angle = phase.current + (2 * Math.PI * i) / frames.length;
         const x = Math.cos(angle),
           y = Math.sin(angle);
-        frame.style.transform = 'translate3d(' + x * 50 + '%, ' + (y - 0.5 * x) * 50 + '%, 0)';
+        frame.style.transform = 'translate3d(' + x * 50 + '%, ' + (y - slope * x) * 50 + '%, 0)';
       });
       if (!paused) raf = requestAnimationFrame(paint);
     }
@@ -80,19 +84,33 @@ export default function Gallery() {
         }}
       >
         {funItems.map((item, i) => {
+          const featured = item.href === '#/work/catchball';
           const Tag = item.href ? 'a' : 'button';
           return (
-            <div className={'exposure' + (active === i ? ' lit' : '')} key={item.title}>
+            <div
+              className={'exposure' + (featured ? ' featured' : '') + (active === i ? ' lit' : '')}
+              key={item.title}
+            >
               <Tag
                 className={'negative' + (item.title === 'Next Radio' ? ' radio' : '')}
                 aria-label={item.title}
+                aria-description={featured ? 'My pick. Read the CatchBall case study.' : undefined}
                 onPointerDown={() => setActive(i)}
                 onMouseEnter={() => setActive(i)}
                 onMouseLeave={() => setActive(null)}
                 onFocus={() => setActive(i)}
                 {...(item.href ? { href: item.href } : { onClick: () => setPreview(item) })}
               >
-                <Cover item={item} />
+                {featured ? (
+                  <>
+                    <span className="pick-photo">
+                      <Cover item={item} />
+                    </span>
+                    <Courier paused={still || !!preview} />
+                  </>
+                ) : (
+                  <Cover item={item} />
+                )}
               </Tag>
             </div>
           );

@@ -4,100 +4,142 @@
   pointer-events: none;
   z-index: 39;
   overflow: hidden;
-  color: #0c0c0d;
-  --plumage: #fff;
-}
-.flock.nocturnal {
-  color: white;
-  --plumage: #0b0b0b;
 }
 .ink-bird {
+  display: block;
   position: absolute;
-  top: 0;
   left: 0;
-  transform: translateX(-100%);
-  width: clamp(26px, 2.4vw, 39px);
+  top: 0;
+  pointer-events: none;
+  transform: translateX(-150vw);
   will-change: transform;
 }
-.ink-bird svg {
-  display: block;
-  width: 100%;
+.nocturnal .ink-bird,
+.courier .ink-bird {
+  filter: drop-shadow(0.65px 0 #fff) drop-shadow(-0.65px 0 #fff) drop-shadow(0 0.65px #fff)
+    drop-shadow(0 -0.65px #fff);
+}
+
+/* The photograph stays cropped. Only the bird and its paper clear the edge. */
+.exposure.featured:not(.lit) {
+  z-index: 1;
+}
+.featured .negative {
   overflow: visible;
-  fill: var(--plumage);
-  stroke: currentColor;
-  stroke-width: 2.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
-.ink-bird .bird-eye,
-.ink-bird .pinion,
-.ink-bird .fan,
-.ink-bird .tweet {
-  transform-box: fill-box;
+.pick-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
-.bird-eye {
-  transform-origin: center;
-  animation: little-blink 3.2s infinite;
+.courier {
+  position: absolute;
+  left: 80%;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
 }
-.pinion,
-.fan {
-  transform-origin: 5% 55%;
+.courier .ink-bird {
+  z-index: 1;
 }
-.ink-bird .fan {
-  animation: ruffle 2s infinite;
+.pick-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: 0;
+  top: -0.28em;
+  transform-origin: right 0.28em;
+  transform: scale(0);
+  white-space: nowrap;
+  font: 600 clamp(11px, 0.88vw, 14px) / 1.05 var(--body);
+  letter-spacing: -0.03em;
+  color: #171613;
+  background: #fff5da;
+  padding: 0.42em 0.82em 0.43em 0.83em;
+  box-shadow: 0 2px 6px #0003;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0.54em 100%, 0 calc(100% - 0.54em));
 }
-.ink-bird .tweet {
-  opacity: 0;
+.courier[data-arrived='yes'] .pick-note {
+  pointer-events: auto;
 }
-.ink-bird[data-pose='flight'] .pinion {
-  animation: wingbeat 0.16s ease-in-out infinite alternate;
+.pick-note:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  border: 0.29em solid #d5b986;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
 }
-.ink-bird[data-pose='sing'] .tweet {
-  animation: chirp 0.22s ease-out infinite;
+.pick-note:after {
+  content: '';
+  position: absolute;
+  left: 13%;
+  bottom: 0.24em;
+  width: 56%;
+  height: 1.55px;
+  background: #fa167f;
+  transform: rotate(-2.2deg);
 }
-.ink-bird:nth-child(2) .pinion {
-  animation-duration: 0.12s;
+.lit .pick-note {
+  background: #ffdeeb;
 }
-@keyframes little-blink {
-  0%,
-  79%,
-  86%,
-  100% {
-    scale: 1;
+@media (max-width: 680px), (max-height: 590px) {
+  .courier {
+    left: 86%;
   }
-  82% {
-    scale: 1 0.06;
+  .pick-note {
+    font-size: 10px;
+    padding: 0.34em 0.59em 0.42em;
   }
 }
-@keyframes ruffle {
-  0%,
-  58%,
-  85%,
-  100% {
-    rotate: 0deg;
-  }
-  68%,
-  78% {
-    rotate: -16deg;
-  }
-  73% {
-    rotate: 7deg;
+/* Maintain headroom for the bird as the ellipse turns past twelve o'clock. */
+@media (min-aspect-ratio: 6/5) and (min-height: 591px) {
+  .fun-screen .reel,
+  .fun-screen .reel-title {
+    top: max(calc(50% + 10px), calc(var(--head) + 52px + 37.5dvh));
   }
 }
-@keyframes wingbeat {
-  from {
-    transform: rotate(-51deg) scale(1.48, 1.15);
+@media (max-height: 590px) and (orientation: landscape) {
+  .fun-screen .reel,
+  .fun-screen .reel-title {
+    top: calc(50% + var(--head) / 2 + 11px);
   }
-  to {
-    transform: rotate(43deg) scale(1.15, 0.85);
+  .fun-screen .reel {
+    height: calc((100dvh - var(--head)) * 0.62);
+    width: min(57vw, 91dvh);
   }
 }
-@keyframes chirp {
-  from {
-    opacity: 1;
+@media (max-width: 680px) and (orientation: portrait) {
+  .fun-screen .reel,
+  .fun-screen .reel-title {
+    top: max(49%, calc(var(--head) + 36px + 25.2dvh + 8vw));
   }
-  to {
-    opacity: 0;
-    translate: -5px -5px;
+}
+
+.pick-note i {
+  display: inline-block;
+  width: 0.58em;
+  height: 0.58em;
+  margin-left: 0.45em;
+  border-top: 1.55px solid;
+  border-right: 1.55px solid;
+  background: linear-gradient(135deg, transparent 39%, currentColor 40% 56%, transparent 57%);
+  vertical-align: 0.045em;
+}
+
+@media (max-height: 590px) and (orientation: landscape) {
+  .reel .negative {
+    width: 24%;
+  }
+}
+@media (max-width: 360px) and (orientation: portrait) {
+  .reel .negative {
+    width: 33%;
+  }
+  .reel .featured .negative .pick-note {
+    font-size: 9.5px;
   }
 }
