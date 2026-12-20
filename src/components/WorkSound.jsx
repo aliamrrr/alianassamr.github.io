@@ -25,14 +25,34 @@ export default function WorkSound({ reading }) {
       return () => section.removeEventListener('click', retry);
     }
 
+    // A second window can take focus while this tab is still visible.
     let disposed = false;
-    player.play().catch((error) => {
-      if (disposed || error.name === 'AbortError') return;
-      setMode(error.name === 'NotAllowedError' ? 'waiting' : 'off');
-    });
+    function pause() {
+      player.pause();
+    }
+    function syncPlayback() {
+      if (document.hidden || !document.hasFocus()) return pause();
+      if (!player.paused) return;
+      player.play().catch((error) => {
+        if (disposed || error.name === 'AbortError') return;
+        setMode(error.name === 'NotAllowedError' ? 'waiting' : 'off');
+      });
+    }
+
+    document.addEventListener('visibilitychange', syncPlayback);
+    window.addEventListener('blur', pause);
+    window.addEventListener('focus', syncPlayback);
+    window.addEventListener('pagehide', pause);
+    window.addEventListener('pageshow', syncPlayback);
+    syncPlayback();
     return () => {
       disposed = true;
-      player.pause();
+      document.removeEventListener('visibilitychange', syncPlayback);
+      window.removeEventListener('blur', pause);
+      window.removeEventListener('focus', syncPlayback);
+      window.removeEventListener('pagehide', pause);
+      window.removeEventListener('pageshow', syncPlayback);
+      pause();
     };
   }, [mode, reading]);
 
