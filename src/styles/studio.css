@@ -1,13 +1,3 @@
-@import '@fontsource/dm-sans/latin-700.css';
-@import '@fontsource/dm-sans/latin-400.css';
-@import '@fontsource/lora/latin-400.css';
-.original-work .journey,
-.topline:has(a[href='#/work'][aria-current]) {
-  --body: 'DM Sans', Arial, sans-serif;
-  --serif: 'Lora', Georgia, serif;
-  --round: var(--body);
-  font-family: var(--body);
-}
 .topline .ask-link {
   overflow: hidden;
 }
@@ -59,7 +49,27 @@
     position: relative;
   }
 }
-/* Typography & navigation */
+/* Shared typography. Keep the original Geist lettering on the home hero. */
+.topline nav a,
+.topline .ask-link {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.journey .caption {
+  letter-spacing: -0.02em;
+}
+.journey .caption strong {
+  font-family: var(--body);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+.journey h1,
+.account h2,
+.personal h2 {
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+
 :root {
   --leaf: #00dd60;
   --berry: #ff287e;
@@ -80,6 +90,7 @@
   border-radius: 0;
 }
 .sky h1 {
+  font-family: 'Geist Variable', Arial, sans-serif;
   font-weight: 500;
   letter-spacing: -0.052em;
 }
@@ -583,35 +594,6 @@ body:has(.fun-screen) {
   color: #ff2786;
   transform-origin: 50% 84%;
 }
-.play .sign {
-  animation: topple 4s ease-in-out;
-}
-@keyframes topple {
-  0%,
-  6%,
-  76%,
-  100% {
-    rotate: 0deg;
-  }
-  17%,
-  24%,
-  46% {
-    rotate: 86deg;
-  }
-  20% {
-    rotate: 72deg;
-  }
-  58% {
-    rotate: 40deg;
-  }
-  67% {
-    rotate: -10deg;
-  }
-  71% {
-    rotate: 4deg;
-  }
-}
-
 @media (max-width: 680px) {
   .rescue {
     font-size: min(14vw, 76px);

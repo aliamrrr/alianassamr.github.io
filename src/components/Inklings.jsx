@@ -1,34 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { Flyer, birdScale } from './flight';
 import { startFlock } from './flock';
 import '../styles/birds.css';
 
 export function Greeting() {
-  const root = useRef(null);
-  const [take, replay] = useState(0);
-  useEffect(() => {
-    const watch = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          replay((t) => t + 1);
-          watch.disconnect();
-        }
-      },
-      { threshold: 0.7 },
-    );
-    watch.observe(root.current);
-    return () => watch.disconnect();
-  }, []);
   return (
-    <button
-      ref={root}
-      aria-label="Hello! Replay the rescue"
-      className="rescue"
-      onClick={() => replay((t) => t + 1)}
-    >
+    <button type="button" aria-label="Hello! Replay the rescue" className="rescue">
       Hello
-      <span key={take} className={take ? 'story play' : 'story'}>
+      <span className="story">
         <span className="sign">!</span>
       </span>
     </button>
@@ -140,6 +120,12 @@ export function Birds({ page, hidden }) {
   if (!touring) return null;
   return (
     <div className="flock" aria-hidden="true" ref={ref}>
+      <svg className="rigging" width="100%" height="100%">
+        <path className="stitch" />
+        <path className="thread-left" />
+        <path className="thread-right" />
+        <path className="click-marks" />
+      </svg>
       <canvas className="ink-bird" />
       <canvas className="ink-bird" />
     </div>

@@ -1,4 +1,5 @@
 import { Flyer, birdScale } from './flight';
+import { repairQueue } from './repairs';
 import { perches } from './perches';
 
 const random = (list) => list[Math.floor(Math.random() * list.length)];
@@ -6,7 +7,7 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export function startFlock(root) {
   const birds = Array.from(
-    root.children,
+    root.querySelectorAll('canvas'),
     (canvas, i) =>
       new Flyer(
         canvas,
@@ -18,24 +19,28 @@ export function startFlock(root) {
   );
   let frame,
     last = performance.now(),
-    next = last + 75,
-    sign,
+    next = last + 375,
+    repair,
     attention,
     focus,
     focusAt,
     paused = false;
+  const request = repairQueue(root, birds);
   let dangerUntil = 0,
-    flightReady = 0,
+    flightReady = last + 325,
     recall = 0;
 
   // Never freeze a bird in the air if the last usable surface went away.
   function depart(b, now, i) {
-    if (!b.anchor) return;
+    if (!b.anchor && !b.plan) return;
+    if (!b.anchor && b.departing) return;
+    b.departing = true;
     b.anchor = null;
     b.fly(() => ({ x: i ? innerWidth + 90 : -90, y: Math.max(90, innerHeight * 0.28) }), now);
   }
   function visit(b, spot, now, i, face) {
     if (!spot) return depart(b, now, i);
+    b.departing = false;
     if (b.anchor === spot.el && b.landed && distance(spot, b) < 9) return;
     b.anchor = spot.el;
     let lastPoint = spot;
@@ -72,7 +77,7 @@ export function startFlock(root) {
     next = now + (!first ? 440 : target ? 3900 : near ? 3200 : 4200 + Math.random() * 3700);
   }
   function watch(event) {
-    if (sign || paused || event.pointerType === 'touch') return;
+    if (repair || paused || event.pointerType === 'touch') return;
     const el = event.target.closest('.brick,.stop,.keepsake,.relic,.cast-grid button');
     if (el && el.contains(event.relatedTarget)) return;
     focus = el;
@@ -81,78 +86,59 @@ export function startFlock(root) {
   function notice(event) {
     const now = performance.now();
     attention = { x: event.clientX, y: event.clientY };
-    if (sign || paused || now < dangerUntil || !birds.every((b) => b.landed)) return;
+    if (repair || paused || now < dangerUntil || !birds.every((b) => b.landed)) return;
     if (!birds.some((b) => Math.hypot(b.x - attention.x, b.y - attention.y - 10) < 25)) return;
     dangerUntil = now + 1600;
     focus = null;
     tour(now);
   }
   function call(event) {
-    if (sign || paused || event.target.closest('button,a,dialog,input,textarea,.relic,.pull'))
+    if (repair || paused || event.target.closest('button,a,dialog,input,textarea,.relic,.pull'))
       return;
     const now = performance.now();
     if (now < recall) return;
     recall = now + 680;
     tour(now, { near: { x: event.clientX, y: event.clientY } });
   }
-  // During the rescue, the swallow pulls the tip and the sparrow braces the
-  // base. Their destinations are calculated from the actual rotating letter.
-  function help(event) {
-    if (event.animationName !== 'topple' || birds.length !== 2) return;
-    const letter = event.target;
-    sign = letter;
-    focus = null;
-    const now = performance.now();
-    const tip = () => {
-      const r = letter.parentElement.getBoundingClientRect();
-      const a = ((parseFloat(getComputedStyle(letter).rotate) || 0) * Math.PI) / 180;
-      return {
-        x: r.x + r.width * 0.5 + Math.sin(a) * r.height * 0.69 - 36 * birds[0].scale,
-        y: r.y + r.height * (0.84 - Math.cos(a) * 0.69) + 25 * birds[0].scale,
-      };
-    };
-    const base = () => {
-      const r = letter.parentElement.getBoundingClientRect();
-      return {
-        x: r.right + Math.max(r.height * 0.34, 36) + Math.max(0, tip().x - r.right) * 0.78,
-        y: r.y + r.height * 0.95,
-      };
-    };
-    birds.forEach((b) => {
-      b.anchor = letter;
-    });
-    birds[0].fly(tip, now, { duration: 1250, face: 1, arc: 0.55 });
-    birds[1].fly(base, now, { delay: 110, duration: 1020, face: -1, arc: 0.65 });
-  }
-  function release(event) {
-    if (!sign || event.target !== sign) return;
-    sign = null;
+  function finish() {
+    repair?.clear();
+    repair = null;
     next = 0;
   }
+  function replay(event) {
+    if (!event.target.closest('.rescue') || paused) return;
+    finish();
+    focus = null;
+    repair = request(performance.now(), true);
+  }
   function resize() {
+    if (repair) finish();
     birds.forEach((b) => b.resize(birdScale()));
     next = performance.now() + 180;
   }
   function scroll() {
     focus = null;
-    next = performance.now() + 220;
+    flightReady = performance.now() + 220;
+    next = flightReady;
   }
   function tick(now) {
     frame = requestAnimationFrame(tick);
     const dt = Math.max(0.001, Math.min(0.045, (now - last) / 1000));
     last = now;
-    if (sign && !sign.isConnected) {
-      sign = null;
-      next = 0;
-    }
     const suspend = !!document.querySelector('dialog[open]');
     if (suspend !== paused) {
+      if (suspend) finish();
       paused = suspend;
       root.hidden = paused;
       if (!paused) next = 0;
     }
     if (paused) return;
-    if (!sign) {
+    if (repair && !repair.advance(now)) finish();
+    if (!repair && now > flightReady && !focus) {
+      repair = request(now);
+      if (repair) focus = null;
+    }
+    if (!repair) {
       if (focus && now > focusAt && now > flightReady) {
         if (focus.isConnected) {
           tour(now, { target: focus });
@@ -171,19 +157,18 @@ export function startFlock(root) {
     birds.forEach((b, i) => {
       if (!b.plan) return;
       b.render(now, dt, {
-        attention: sign ? null : attention,
+        attention: repair ? null : attention,
         listen: !!i && birds[0].landed,
-        hover: !!sign,
+        hover: !!repair,
       });
     });
+    repair?.draw();
   }
   const events = {
     pointerover: watch,
     pointermove: notice,
     pointerdown: call,
-    animationstart: help,
-    animationend: release,
-    animationcancel: release,
+    click: replay,
     resize,
     scroll,
   };
@@ -191,7 +176,10 @@ export function startFlock(root) {
     window.addEventListener(name, fn, { passive: true });
   frame = requestAnimationFrame(tick);
   return () => {
+    finish();
     cancelAnimationFrame(frame);
+    // React can reuse the overlay on navigation while a dialog is closing.
+    root.hidden = false;
     for (const [name, fn] of Object.entries(events)) window.removeEventListener(name, fn);
   };
 }

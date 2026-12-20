@@ -242,7 +242,7 @@ export default function Work() {
     <section className="journey">
       <header>
         <h1>
-          My work<span>.</span>
+          My work<span className="work-period">.</span>
         </h1>
         <a className="script-link" target="_blank" rel="noopener noreferrer" href={profile.resume}>
           Full résumé

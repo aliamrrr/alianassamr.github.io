@@ -24,7 +24,7 @@ export default function About(){
   <div className="paperboard">
     <PixelPaper/>
     <div className="memory" aria-live="polite">
-     <div key={active} className="snapshot">{item.photo?<img alt={item.alt} loading="lazy" src={asset('/media/'+item.photo)}/>:<Token id={item.token}/>}</div>
+     <div key={active} className="snapshot">{item.photo?<img alt={item.alt} loading="lazy" src={asset('/media/'+item.photo)}/>:<Token id={item.token}/>}<span className="mount-tape" aria-hidden="true" /></div>
      <div className="personal" key={item.title}>
       <h2>{item.title}<span>.</span></h2>
       <p>{item.text}</p>

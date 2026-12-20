@@ -167,3 +167,43 @@
     font-size: 9.5px;
   }
 }
+
+/* The birds and their lines share the same fixed viewport coordinates. */
+.rigging {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: none;
+  stroke: #211e1a;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.flock[data-repair='photo'] .rigging path {
+  filter: drop-shadow(0 0 1px white);
+}
+.click-marks {
+  stroke-width: 2.2;
+}
+.work-period {
+  display: inline-block;
+}
+.mount-tape[data-mending] {
+  filter: drop-shadow(0 1px 2px #46311c40);
+}
+.sampler[data-mending] {
+  position: relative;
+}
+.sampler[data-mending]::before {
+  content: '';
+  position: absolute;
+  width: min(42%, 148px);
+  height: 2px;
+  inset: -1px auto auto 50%;
+  transform: translateX(-50%);
+  background: var(--background);
+}
+.loose[data-mending] {
+  z-index: 1;
+  pointer-events: none;
+}

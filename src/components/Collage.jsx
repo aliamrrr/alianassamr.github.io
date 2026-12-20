@@ -167,6 +167,7 @@ export function Token({ id }) {
             key={i}
             cx={x}
             cy={y}
+            className={i === 3 ? 'network-hub' : undefined}
             rx="6.8"
             ry="7.5"
             fill={i === 3 ? '#ffc93b' : i > 4 ? '#97d1ca' : '#fff'}
