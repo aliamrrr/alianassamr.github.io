@@ -42,9 +42,9 @@ export function Courier({ paused, label, swallow = false }) {
       velocity = 0,
       resting = false;
     bird.fly(stance, 0, {
-      duration: swallow ? 1770 : 1450,
+      duration: 1200 + Math.random() * 680,
       face: -side,
-      arc: swallow ? 0.32 : 0.55,
+      arc: 0.2 + Math.random() * 0.52,
     });
     function paint(now) {
       const fixed = reduced || pause.current;

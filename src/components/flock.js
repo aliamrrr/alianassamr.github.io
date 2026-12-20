@@ -106,10 +106,12 @@ export function startFlock(root) {
     next = 0;
   }
   function replay(event) {
-    if (!event.target.closest('.rescue') || paused) return;
+    if (paused) return;
+    const trigger = event.target.closest('.rescue,.replay-crest');
+    if (!trigger) return;
     finish();
     focus = null;
-    repair = request(performance.now(), true);
+    repair = request(performance.now(), trigger.matches('.rescue') ? 'hello' : 'crest');
   }
   function resize() {
     if (repair) finish();

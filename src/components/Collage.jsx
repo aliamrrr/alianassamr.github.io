@@ -158,19 +158,19 @@ export function Token({ id }) {
           [11, 22],
           [11, 66],
           [50, 9],
-          [49, 45],
           [48, 81],
           [93, 22],
           [93, 67],
+          [49, 45],
         ].map(([x, y], i) => (
           <ellipse
             key={i}
             cx={x}
             cy={y}
-            className={i === 3 ? 'network-hub' : undefined}
+            className={i === 6 ? 'network-hub' : undefined}
             rx="6.8"
             ry="7.5"
-            fill={i === 3 ? '#ffc93b' : i > 4 ? '#97d1ca' : '#fff'}
+            fill={i === 6 ? '#ffc93b' : i > 3 ? '#97d1ca' : '#fff'}
           />
         ))}
       </svg>

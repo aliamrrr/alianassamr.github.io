@@ -14,6 +14,14 @@ const picks = {
 };
 
 function Cover({ item }) {
+  if (item.cover === 'dimacodm')
+    return (
+      <div className="team-print" aria-hidden="true">
+        <img src={item.src} alt="" draggable="false" />
+        <span>Team <strong>DIMACodm</strong></span>
+        <small>{item.title}</small>
+      </div>
+    );
   if (item.title === 'Sma3ni')
     return (
       <div className="soundprint">

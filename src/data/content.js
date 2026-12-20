@@ -28,7 +28,23 @@ export const socials = [
 ];
 
 /* ── Work: projects with case studies ─────────────────────── */
+const challenge = {
+  slug: 'more-than-a-hack-2027',
+  title: 'More than a Hack 2027',
+  tag: 'Barça Innovation Hub · #7 of 759',
+  heading: 'More than a Hack 2027',
+  clickable: true,
+  media: { src: asset('/hackathons/logo barca.png') },
+  meta: [
+    ['Team', 'DIMACodm'],
+    ['Qualifier', '#7 / 759 teams'],
+    ['Selected', 'Top 20'],
+    ['Phase', 'Innovation Challenge'],
+  ],
+};
+
 export const projects = [
+  challenge,
   {
     slug: 'zoo-ops', title: 'Zoo Ops', tag: 'Backend design game', clickable: true,
     heading: 'Zoo Ops',
@@ -324,6 +340,11 @@ export const funItems = [
     categories: ['side project'], src: asset('/media/sma3ni-event-driven.png'), ratio: 3840 / 2160, href: '#/work/sma3ni', cursor: 'case-study' },
   { title: 'Next Radio', description: 'A radio channel run entirely by AI agents', tag: 'Paris AI Hackathon, with Adnane El Yazid',
     categories: ['hackathon', 'agents'], src: asset('/media/next-radio-app.jpg'), ratio: 480 / 872 },
+  {
+    title: challenge.title, tag: challenge.tag, categories: ['hackathon', 'football'],
+    description: 'Team DIMACodm · #7 of 759 teams. Innovation Challenge ongoing.',
+    src: challenge.media.src, ratio: 1.5, cover: 'dimacodm', href: '#/work/' + challenge.slug,
+  },
   { title: 'Mbappé sentiment', description: 'How France feels about Mbappé, match by match', tag: 'Sentiment analysis · World Cup 2026',
     categories: ['football', 'side project'], src: asset('/media/mbappe-sentiment.jpg'), ratio: 1280 / 657, ctx: 'ball' },
   { title: 'RL × robotics', description: 'Teaching a humanoid to catch, with RL', tag: 'CatchBall · first robotics side project',

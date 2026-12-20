@@ -1,3 +1,4 @@
+import Challenge from '../components/Challenge';
 import Art from '../components/Artifacts';
 import { useState } from 'react';
 import { asset } from '../utils/asset';
@@ -89,7 +90,9 @@ export default function Project({ slug }) {
         )}
       </div>
 
-      {p.slug === 'sopra' ? null : p.slug === 'atos' ? (
+      {p.slug === 'more-than-a-hack-2027' ? (
+        <Challenge project={p} />
+      ) : p.slug === 'sopra' ? null : p.slug === 'atos' ? (
         <figure className="edge-case">
           <Art i={3} />
           <figcaption>Illustration of the vehicle detection pipeline at Atos.</figcaption>
