@@ -5,7 +5,7 @@ const limit = (v, a, b) => Math.max(a, Math.min(v, b));
 // Relative weights for the cutouts, independent of screen size.
 const masses = {
   0: 1,
-  3: 0.34,
+  eiffel: 1.12,
   4: 1.55,
   9: 2.55,
   10: 1.95,

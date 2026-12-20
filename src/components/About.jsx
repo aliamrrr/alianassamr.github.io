@@ -8,8 +8,8 @@ const intro={title:'A bit about me',photo:'portrait.jpg',alt:'Ali Anass Amradouc
 const memories=[
  {id:4,name:'Morocco',title:'Where I grew up',token:4,
   text:<>I’m from <b>Meknès, Morocco.</b> That blue and green arch floating above my name is Bab Mansour, one of the gates of my hometown.</>},
- {id:3,name:'France',title:'From Meknès to Nantes',token:16,
-  text:<>I grew up in Meknès. These days I live in Nantes. My imaginary Moroccan–French breakfast is <b>mint tea and a croissant.</b></>},
+ {id:'eiffel',name:'France',title:'From Meknès to Nantes',token:16,
+  text:<>I grew up in Meknès and now live in <b>Nantes, France.</b> One thing I brought with me from Morocco is my love of mint tea.</>},
  {id:'embedding',name:'Curiosity',title:'Always curious',photo:'devoxx-morocco.jpg',alt:'Devoxx Morocco',
   text:<>I keep up with <b>AI research</b> by reading papers and trying new models. I’m especially curious about how they represent meaning.</>},
  {id:11,name:'Hackathons',title:'Give me a weekend',photo:'paris-ai-hackathon.jpg',alt:'At the Paris AI Hackathon',

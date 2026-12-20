@@ -1,3 +1,4 @@
+import { asset } from '../utils/asset';
 import { Postgres } from './Souvenirs';
 import { useLayoutEffect, useRef } from 'react';
 import { startScene } from './elastic';
@@ -5,7 +6,7 @@ import { startScene } from './elastic';
 // Label, sprite, desktop and mobile centres & sizes, angle, collision radius.
 const items = [
   ['Leather football', 0, [9, 15, 11.3], [13, 13, 22], -12, 0.43],
-  ['Croissant in France', 3, [28, 25, 9.3], [39, 24, 17], -8, 0.38],
+  ['Eiffel Tower', 'eiffel', [28, 22, 12.6], [38, 23, 23], 9, 0.39],
   ['Word embeddings', 'embedding', [61, 19, 13.8], [79, 19, 27], -4, 0.45],
   ['PostgreSQL trips table', 'postgres', [84, 16, 11], [15, 33, 23], 8, 0.47],
   ['Bab Mansour in Meknès', 4, [9, 51, 10.9], [15, 72, 22], -10, 0.41],
@@ -111,6 +112,16 @@ export function Embedding() {
   );
 }
 export function Token({ id }) {
+  if (id === 'eiffel')
+    return (
+      <img
+        data-cut="eiffel"
+        src={asset('/avatars/eiffel.svg')}
+        alt=""
+        draggable="false"
+        style={{ display: 'block', width: '100%', height: '100%' }}
+      />
+    );
   if (id === 'embedding') return <Embedding />;
   if (id === 'postgres') return <Postgres />;
   if (typeof id === 'number' && id >= 9) {

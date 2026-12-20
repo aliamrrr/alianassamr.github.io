@@ -11,3 +11,8 @@ for (const a of ALI_AVATARS) {
   fs.writeFileSync(dir+'/'+a.slug+'.svg',src.replace('</svg>','<!--\n'+license.replace(/--/g,'–')+'\n--></svg>'));
 }
 fs.writeFileSync(dir+'/index.json',JSON.stringify(ALI_AVATARS.map(({name,slug,pack})=>({name,slug,pack}))));
+
+// These two illustrations are drawn directly in SVG, outside the Winkfold pack.
+for (const name of ['eiffel', 'eiffel-pixel']) {
+  fs.copyFileSync(`avatars/${name}.svg`, `${dir}/${name}.svg`);
+}
