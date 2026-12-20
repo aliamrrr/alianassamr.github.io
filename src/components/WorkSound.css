@@ -1,0 +1,41 @@
+.work-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 36px);
+}
+
+.work-sound {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 44px;
+  min-height: 44px;
+  font: 400 clamp(14px, 1.1vw, 18px)/1.2 var(--body);
+  letter-spacing: -.03em;
+  white-space: nowrap;
+}
+
+.work-sound svg { fill: #1596ff; }
+.work-sound[aria-pressed="false"] svg { fill: #98a2ab; }
+.work-sound:hover span { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .work-sound .ringing rect {
+    transform-origin: center;
+    animation: call-meter .5s ease-in-out infinite alternate;
+  }
+  @keyframes call-meter {
+    from { transform: scaleY(.26); }
+    to { transform: scaleY(1); }
+  }
+}
+
+@media (max-width: 600px) {
+  .work-sound span { display: none; }
+  .work-actions { gap: 8px; }
+}
+
+@media (max-width: 360px) {
+  .work-actions .script-link { font-size: 14px; }
+}

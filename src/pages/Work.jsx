@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { asset } from '../utils/asset';
 import { href } from '../hooks/useRoute';
 import { profile, getProject } from '../data/content';
+import WorkSound from '../components/WorkSound';
 import TableQA from '../components/TableQA';
 
 import Art from '../components/Artifacts';
@@ -244,9 +245,12 @@ export default function Work() {
         <h1>
           My work<span className="work-period">.</span>
         </h1>
-        <a className="script-link" target="_blank" rel="noopener noreferrer" href={profile.resume}>
-          Full résumé
-        </a>
+        <div className="work-actions">
+          <WorkSound reading={active !== null} />
+          <a className="script-link" target="_blank" rel="noopener noreferrer" href={profile.resume}>
+            Full résumé
+          </a>
+        </div>
       </header>
       <div className="track">
         <Thread />
