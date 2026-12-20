@@ -5,64 +5,40 @@ import './WorkSound.css';
 // Microsoft Teams default incoming call, attenuated by 16.5 dB in the file
 // so the level also stays low on devices that ignore HTMLMediaElement.volume.
 // Source: https://github.com/AustinOliverHaskell/ms-teams-sounds-strudel/tree/main/Ringtones
-const pauseBetweenCalls = 18000;
-const muteKey = 'work-sound-muted';
-function initiallyEnabled() {
-  try {
-    return localStorage.getItem(muteKey) !== 'yes';
-  } catch {
-    return true;
-  }
-}
 
 export default function WorkSound({ reading }) {
   const audio = useRef(null);
-  const [enabled, setEnabled] = useState(initiallyEnabled);
+  const [mode, setMode] = useState('on');
+  const enabled = mode === 'on';
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const player = audio.current;
-    if (!enabled || reading) return;
+    if (reading || mode === 'off') return;
+    if (mode === 'waiting') {
+      // A direct visit may need a gesture before the browser permits playback.
+      const section = player.closest('section');
+      function retry(event) {
+        if (!event.target.closest('a')) setMode('on');
+      }
+      section.addEventListener('click', retry);
+      return () => section.removeEventListener('click', retry);
+    }
 
     let disposed = false;
-    let timer;
-    function play() {
-      if (document.hidden || disposed) return;
-      player.play().catch((error) => {
-        // Direct visits can require an explicit click. Keep the button usable.
-        if (!disposed && error.name !== 'AbortError') setEnabled(false);
-      });
-    }
-    function schedule() {
-      timer = setTimeout(play, pauseBetweenCalls);
-    }
-    function syncVisibility() {
-      clearTimeout(timer);
-      if (document.hidden) player.pause();
-      else if (player.ended) schedule();
-      else play();
-    }
-
-    player.addEventListener('ended', schedule);
-    document.addEventListener('visibilitychange', syncVisibility);
-    syncVisibility();
+    player.play().catch((error) => {
+      if (disposed || error.name === 'AbortError') return;
+      setMode(error.name === 'NotAllowedError' ? 'waiting' : 'off');
+    });
     return () => {
       disposed = true;
-      clearTimeout(timer);
-      player.removeEventListener('ended', schedule);
-      document.removeEventListener('visibilitychange', syncVisibility);
       player.pause();
     };
-  }, [enabled, reading]);
+  }, [mode, reading]);
 
   function toggle() {
     if (enabled) audio.current.currentTime = 0;
-    setEnabled(!enabled);
-    try {
-      localStorage.setItem(muteKey, enabled ? 'yes' : 'no');
-    } catch {
-      // The control still works without storage.
-    }
+    setMode(enabled ? 'off' : 'on');
   }
 
   return (
@@ -70,6 +46,7 @@ export default function WorkSound({ reading }) {
       <audio
         ref={audio}
         src={asset('/media/teams-ring.mp3')}
+        loop
         preload="none"
         onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
@@ -90,7 +67,7 @@ export default function WorkSound({ reading }) {
           ))}
           {!enabled && <path d="M3 21 23 1" stroke="currentColor" strokeWidth="2" />}
         </svg>
-        <span>Sound {enabled ? 'on' : 'off'}</span>
+        <span>{mode === 'waiting' ? 'Play sound' : enabled ? 'Sound on' : 'Sound off'}</span>
       </button>
     </>
   );
