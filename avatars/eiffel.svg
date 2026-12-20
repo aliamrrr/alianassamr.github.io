@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 220 220" width="660" height="660" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <title>La tour Eiffel</title>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      #flag{transform-origin:110px 9px;animation:breeze 3.1s ease-in-out infinite}
+      @keyframes breeze{0%,100%{transform:skewY(0)}38%{transform:skewY(-5deg) scaleX(.91)}70%{transform:skewY(3deg)}}
+    }
+  </style>
+  <defs>
+    <linearGradient id="brass" x2="0.88" y2=".42">
+      <stop stop-color="#44281c"/><stop offset=".18" stop-color="#bf8144"/><stop offset=".36" stop-color="#f8d896"/><stop offset=".52" stop-color="#af6930"/><stop offset=".78" stop-color="#7a452a"/><stop offset="1" stop-color="#331c18"/>
+    </linearGradient>
+    <linearGradient id="deck" x2="0" y2="1">
+      <stop stop-color="#fce4a0"/><stop offset=".23" stop-color="#9a592a"/><stop offset=".46" stop-color="#edbc71"/><stop offset=".62" stop-color="#62321c"/><stop offset="1" stop-color="#241717"/>
+    </linearGradient>
+    <linearGradient id="light" x2=".28" y2="1">
+      <stop stop-color="#f6dbac"/><stop offset=".34" stop-color="#915730"/><stop offset=".58" stop-color="#fad890"/><stop offset=".88" stop-color="#a86634"/><stop offset="1" stop-color="#ffdc8a"/>
+    </linearGradient>
+    <pattern id="windows" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 0h4v4H0Z" fill="#392419"/><path d="M.6 0v4" stroke="#f8ce81"/><path d="M2 0v4" stroke="#a2673c" stroke-width=".7"/>
+    </pattern>
+    <g id="leg">
+      <path fill="url(#brass)" stroke="#36201a" stroke-width="1.5" d="M108 32C106 84 96 151 52 209H78Q105 156 110 64Z"/>
+      <path d="M108 42Q106 119 61 207L77 208Q109 135 109 64Z" fill="#311e18" opacity=".8"/>
+      <path id="truss" d="M57 202L82 193 68 185 90 176 77 165 97 155 85 146 101 138 91 129 104 121 96 112 106 105 99 97 108 90 102 83 108 76 104 70 109 64 105 58 109 52 106 46 109 40M75 205L63 193 85 186 73 176 93 167 82 155 99 146 89 138 103 129 94 121 105 112 98 105 107 97 101 90 108 83 103 76 109 70 105 64 109 58 106 52 109 46" stroke="#c28a4f" stroke-width="1.65"/>
+      <use xlink:href="#truss" transform="translate(-.3 -.5)" stroke-width=".55" opacity=".55"/>
+      <path d="M59 199L78 201M64 192L82 194M68 184L86 186M73 175L90 177M79 166L94 168M86 147L100 149M90 137L102 139M93 128L104 130M96 120L105 122M99 110L106 112M101 101L107 103" stroke="#f3c585" stroke-width="1.1"/>
+      <path d="M108 32C106 84 96 151 52 209M110 64Q105 156 78 209" stroke="#45281a" stroke-width="3.3"/>
+      <path d="M107 32C105 84 95 151 51 209M109 64Q104 156 77 209" stroke="url(#light)" stroke-width="1.6"/>
+      <path d="M108 35C106 96 92 159 56 208" stroke="#f3c786" stroke-width=".7" stroke-dasharray=".65 2"/>
+      <path d="M48 213L51 206H79L80 213Z" fill="url(#deck)" stroke="#41261d" stroke-width="1.25"/>
+      <path d="M49 210H79" stroke="#eec17b" stroke-width="1.4"/>
+    </g>
+    <g id="arches">
+      <path d="M75 204Q82 176 110 176V167H88Z" fill="#5b3524"/>
+      <path d="M79 192L92 168 90 180 100 168 101 177 107 168" stroke="#cf9054" stroke-width="1.5"/>
+      <path d="M75 205Q81 175 110 175" stroke="#2e1b14" stroke-width="4.3"/>
+      <path d="M74 205Q80 174 110 174" stroke="#eaba72" stroke-width="1.8"/>
+      <path d="M77 202Q83 176 110 176" stroke="#a06c45"/>
+    </g>
+    <g id="lattice">
+      <use xlink:href="#leg"/><use xlink:href="#leg" transform="translate(220 0) scale(-1 1)"/>
+      <use xlink:href="#arches"/><use xlink:href="#arches" transform="translate(220 0) scale(-1 1)"/>
+      <path d="M99 123Q110 116 121 123M103 106H117M105 96H115M107 86H113" stroke="#53321f" stroke-width="2.1"/>
+      <path d="M100 121L119 106M120 121L101 106M103 106L116 96M117 106L104 96M105 96L115 86M115 96L105 86" stroke="#a56c3b" stroke-width="1.25"/>
+    </g>
+  </defs>
+  <path d="M110 6V33" stroke="#44302a" stroke-width="1.8"/>
+  <g id="flag">
+    <path d="M111 7Q117 4 125 7T139 7V20Q133 23 125 20T111 20Z" fill="#fffdf3" stroke="#c1b6ab" stroke-width=".6"/>
+    <path d="M111 7Q115 5 120 6V19Q115 18 111 20Z" fill="#124b9f"/>
+    <path d="M129 8Q134 9 139 7V20Q134 22 129 21Z" fill="#e33337"/>
+  </g>
+  <circle cx="110" cy="5.6" r="1.6" fill="#ba803c" stroke="#3b241d" stroke-width=".7"/>
+  <use xlink:href="#lattice" transform="translate(30 -1) scale(.735 .981)" opacity=".72"/>
+  <use xlink:href="#lattice"/>
+  <g stroke="#40231a" stroke-width="1.3">
+    <path d="M72 158H148L146 167H74Z" fill="url(#deck)"/>
+    <path d="M75 154H145V159H75Z" fill="url(#windows)"/>
+    <path d="M88 123H132L131 130H89Z" fill="url(#deck)"/>
+    <path d="M90 120H130V124H90Z" fill="url(#windows)"/>
+    <path d="M102 32L105 26H115L118 32V38H102Z" fill="url(#brass)"/>
+    <path d="M101 33H119V37H101Z" fill="url(#windows)"/>
+    <path d="M100 37H120L119 40H101Z" fill="url(#deck)"/>
+  </g>
+  <path d="M72 159H148M88 124H132M102 32H118" stroke="#ffe0a2" stroke-width="1.25"/>
+  <path d="M74 163H146M89 127H131" stroke="#ffd99d" stroke-width="1.6" stroke-dasharray=".45 3.6"/>
+  <path d="M76 168H144M90 131H130" stroke="#4b2d1f" stroke-width="2.6" stroke-dasharray="2 3"/>
+</svg>
