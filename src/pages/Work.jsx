@@ -1,3 +1,4 @@
+import { Ride, PixelScene } from '../components/PixelRide';
 import { useEffect, useRef, useState } from 'react';
 import { asset } from '../utils/asset';
 import { href } from '../hooks/useRoute';
@@ -5,7 +6,6 @@ import { profile, getProject } from '../data/content';
 import WorkSound from '../components/WorkSound';
 import TableQA from '../components/TableQA';
 
-import Art from '../components/Artifacts';
 const dot = (x, y, r = 3) => <circle cx={x} cy={y} r={r} fill="currentColor" stroke="none" />;
 const symbols = {
   monitor: <path d="M5 7H43V34H5ZM24 35V41M14 41H34M10 24H16L21 15L27 27L32 20H38" />,
@@ -205,81 +205,8 @@ const order = [3, 2, 1, 0];
 const curve =
   'M-10 87 C68 40 95 70 150 70C215 70 288 132 320 79C343 33 267 37 301 78C337 126 391 43 450 43C561 43 582 135 750 90C828 69 863 29 906 70C942 108 871 123 887 75C898 42 1001 51 1050 51C1115 51 1161 78 1210 34';
 
-function Thread({ target, reading }) {
-  const rail = useRef(null),
-    rider = useRef(null),
-    position = useRef(0.515);
-  useEffect(() => {
-    if (reading) return;
-    const line = rail.current,
-      length = line.getTotalLength(),
-      skater = rider.current;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const point = (t) => line.getPointAtLength(length * t);
-    const start = position.current,
-      since = performance.now();
-    const goal = target ?? 0.515;
-    const duration = 360 + Math.abs(goal - start) * 900;
-    let frame;
-    function roll(now) {
-      const elapsed = now - since;
-      const progress = reduced.matches ? 1 : Math.min(1, elapsed / duration);
-      const idle = target === null && !reduced.matches && progress === 1;
-      const t =
-        start +
-        ((goal - start) * (1 - Math.cos(progress * Math.PI))) / 2 +
-        (idle ? 0.017 * Math.sin((elapsed - duration) * 0.0018) : 0);
-      position.current = t;
-      const a = point(t - 0.017),
-        b = point(t + 0.017);
-      const tilt = (Math.atan2((b.y - a.y) * 1.25, b.x - a.x) * 180) / Math.PI;
-      skater.setAttribute(
-        'transform',
-        'translate(' + (a.x + b.x) / 2 + ' ' + (a.y + b.y) * 0.625 + ') rotate(' + tilt + ')',
-      );
-      if (progress < 1 || idle) frame = requestAnimationFrame(roll);
-    }
-    roll(since);
-    return () => cancelAnimationFrame(frame);
-  }, [target, reading]);
-  return (
-    <svg
-      className="thread"
-      viewBox="0 0 1200 187.5"
-      preserveAspectRatio="none"
-      fill="none"
-      aria-hidden="true"
-    >
-      <g transform="scale(1 1.25)">
-        <path
-          ref={rail}
-          d={curve}
-          stroke="#212122"
-          strokeWidth="2.5"
-          vectorEffect="non-scaling-stroke"
-        />
-        <path
-          d={curve}
-          pathLength="1"
-          stroke="#1596ff"
-          strokeDasharray=".21 1"
-          strokeDashoffset="-.365"
-          strokeWidth="2.8"
-          vectorEffect="non-scaling-stroke"
-        />
-      </g>
-      {!reading && (
-        <g ref={rider}>
-          <image href={asset('/scenes/skate.svg')} x="-77" y="-101.6" width="137" height="104.7" />
-        </g>
-      )}
-    </svg>
-  );
-}
-
 export default function Work() {
-  const [active, setActive] = useState(null),
-    [target, aim] = useState(null);
+  const [active, setActive] = useState(null);
   const title = useRef(null),
     source = useRef(null);
   const job = jobs[active],
@@ -350,6 +277,15 @@ export default function Work() {
             )}
             <details>
               <summary>More details</summary>
+              {active === 1 ? (
+                <TableQA variant="case" />
+              ) : job.media ? (
+                <img
+                  style={{ width: '100%' }}
+                  src={asset(job.media)}
+                  alt="Defensive lines reconstructed from match footage"
+                />
+              ) : null}
               <p>{job.facts.map(([k, v]) => v).join(' · ')}</p>
               <ol>
                 {job.made.map(([id, text]) => (
@@ -367,24 +303,12 @@ export default function Work() {
             </details>
           </div>
           <div className="role-art">
-            {active === 3 ? (
-              <img
-                className="speed-car"
-                src={asset('/scenes/vehicle.svg')}
-                alt="Vehicle detection on the Jetson Nano"
-              />
-            ) : job.media === 'table' ? (
-              <TableQA variant="case" />
-            ) : job.media ? (
-              <img src={asset(job.media)} alt="Defensive lines reconstructed from match footage" />
-            ) : (
-              <Art i={active} />
-            )}
+            <PixelScene index={active} />
           </div>
         </article>
       )}
-      <div className="track" onPointerLeave={() => aim(null)}>
-        <Thread target={target} reading={!!job} />
+      <div className="track">
+        <Ride curve={curve} reading={!!job} />
         {order.map((i, k) => (
           <button
             type="button"
@@ -397,12 +321,8 @@ export default function Work() {
               '--accent': colors[i],
             }}
             aria-pressed={i === active}
-            onPointerEnter={() => aim([0.074, 0.34, 0.515, 0.845][k])}
-            onFocus={() => aim([0.074, 0.34, 0.515, 0.845][k])}
-            onBlur={() => aim(null)}
             onClick={(e) => {
               source.current = e.currentTarget;
-              aim(null);
               setActive(i);
             }}
           >
