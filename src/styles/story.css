@@ -76,7 +76,7 @@
     scale: 1.55;
   }
   .journey .caption {
-    margin-top: 5.7cqw;
+    margin-top: 13cqw;
   }
   .journey .caption strong {
     font-size: 2.13cqw;
@@ -216,7 +216,7 @@
     margin: 1em 0;
   }
   .journey:not(.reading) .track {
-    margin-top: clamp(72px, 18vw, 122px);
+    margin-top: 23vw;
   }
   .reading .track {
     grid-template-columns: repeat(2, 1fr);
@@ -256,11 +256,18 @@
   width: 100%;
   height: auto;
   left: 0;
-  top: calc(12cqw - 23.75cqw);
+  top: 10.5cqw;
   z-index: 3;
 }
-.reading .pixel-ride {
-  top: -23.75cqw;
+.journey:not(.reading) .junction {
+  z-index: 2;
+  width: clamp(12px, 1.5cqw, 27px);
+  border-radius: 0;
+  border: 0;
+  background: #171624;
+}
+.journey:not(.reading) .junction:after {
+  border-radius: 0;
 }
 .journey .thread {
   z-index: 0;
@@ -272,12 +279,12 @@
 }
 @media (min-width: 761px) {
   .journey:not(.reading) .track {
-    margin-top: 2vw;
+    margin-top: -1vw;
   }
 }
 @media (max-width: 760px) {
   .journey .pixel-ride {
-    top: -30cqw;
+    top: -22cqw;
   }
   .reading .pixel-ride {
     display: none;

@@ -41,50 +41,6 @@ function painter(c) {
   }
   return { r, sprite, stroke };
 }
-const cyclist =
-  '......kkkkk...\n.....kkkkkkk..\n.....kkssks...\n.....kksssss..\n......ssnnn...\n...kkkkks.....\n..kkkkkkk.....\n.kkkkk.kk.....\nkkkkk...kk....\nkkkk.....kk...\nbbbb......ss..';
-const cat = 'k...k..\nkk.kk..\nkkkkk..\nkkwkwk.\n.kkkk..\nkkkkkk.';
-function drawBike(ctx, phase, effort, stunt) {
-  const { r, stroke, sprite } = painter(ctx);
-  for (const x of [-10, 10]) {
-    for (let a = 0; a < 6.28; a += 0.08)
-      r(x + Math.round(5 * Math.cos(a)), -6 + Math.round(5 * Math.sin(a)), 1.12, 1.12, ink);
-    for (let i = 0; i < 4; i++) {
-      const a = (i * Math.PI) / 2 + phase * 1.6;
-      stroke(x, -6, x + 3.6 * Math.cos(a), -6 + 3.6 * Math.sin(a), '#b6b5c5');
-    }
-  }
-  for (const [x, y, a, b] of [
-    [-10, -6, -5, -15],
-    [-10, -6, 0, -6],
-    [-5, -15, 0, -6],
-    [-5, -14, 7, -14],
-    [0, -6, 7, -14],
-  ])
-    stroke(x, y, a, b, orange);
-  stroke(7, -17, 10, -6, ink);
-  r(5, -18, 6, 1.5, ink);
-  r(-7, -17, 6, 1.5, ink);
-  sprite(cat, -14, -21);
-  r(-15, -15, 8, 2, orange);
-  r(-14, -13, 7, 1, yellow);
-  stroke(-14, -16, -16, -18, ink);
-  r(-16, -19 + Math.round(Math.sin(phase)), 1, 2, ink);
-  const hip = -18 - Math.round(effort * 2);
-  function leg(s, col) {
-    const footX = Math.round(s * 3 * Math.cos(phase)),
-      footY = -7 + Math.round(3 * s * Math.sin(phase));
-    const knee = footX + 3 + Math.round(stunt * 3);
-    stroke(-4, hip, knee, hip + 3, col, 2);
-    stroke(knee, hip + 3, footX, footY, col, 2);
-    r(footX, footY, 4, 1.7, ink);
-  }
-  leg(-1, '#0648ab');
-  sprite(cyclist, -4, hip - 10);
-  stroke(6, hip, 7, -18, '#ffb075');
-  leg(1, blue);
-}
-const clamp = (v) => Math.max(0, Math.min(1, v));
 function animate(canvas, paint) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const c = canvas.getContext('2d');
@@ -117,140 +73,153 @@ function animate(canvas, paint) {
     motion.removeEventListener('change', reset);
   };
 }
-export function Ride({ curve, reading }) {
-  const ref = useRef(null),
-    rail = useRef(null);
+// The cable and both rollers use this same continuous curve. Coordinates are
+// in a 1200-unit-wide world. Each stop sits at the centre of its grid column.
+const stations = [70, 43, 90, 51];
+const mobileHeights = [32, 14, 45, 28];
+const gap = 300;
+function cable(x, mobile) {
+  const section = Math.max(0, Math.min(2, Math.floor((x - 150) / gap)));
+  const u = (x - 150) / gap - section;
+  const h = (i) => mobile ? mobileHeights[i] : stations[i] * 1.25;
+  if (u < 0) return h(0) - 25 * u;
+  if (u > 1) return h(3) + 32 * (u - 1);
+  // A light catenary, with a rounded saddle near the supports.
+  const blend = u * u * (3 - 2 * u);
+  return h(section) * (1 - blend) + h(section + 1) * blend + 12 * Math.sin(Math.PI * u) ** 2;
+}
+
+function route(t) {
+  // A reversible tram. Ease through zero velocity and acceleration before
+  // changing direction, with enough dwell time to let the cabin settle.
+  const interval = 3.65, run = 2.95;
+  const leg = Math.floor(t / interval) % 6;
+  const u = Math.min(1, (t % interval) / run);
+  const direction = leg < 3 ? 1 : -1;
+  const from = leg < 3 ? leg : 6 - leg;
+  const travel = u ** 3 * (10 + u * (-15 + u * 6));
+  return {
+    x: 150 + gap * (from + direction * travel),
+    acceleration: direction * gap * 60 * u * (1 - u) * (1 - 2 * u) / (run * run),
+  };
+}
+
+function drawCabin(ctx, t) {
+  const { r, sprite, stroke } = painter(ctx);
+  // Split steel hanger, roof cap and rubber glazing.
+  stroke(0, 0, 0, 5, ink, 2);
+  stroke(0, 4, -5, 9, ink, 2);
+  stroke(1, 4, 6, 9, ink, 2);
+  r(-10, 8, 21, 2, ink);
+  r(-12, 10, 25, 16, ink);
+  r(-10, 26, 21, 2, ink);
+  r(-8, 28, 17, 1, ink);
+  r(-10, 9, 21, 2, '#1388ff');
+  r(-8, 9, 13, 1, '#81e2ff');
+  r(-11, 12, 23, 8, '#b8eeff');
+  r(-11, 12, 23, 1, '#76c0ec');
+  r(-11, 19, 23, 1, '#86c6ea');
+  // The passenger blinks and the cat peeks over the sill.
+  sprite('..kkkkk..\n.kkkkkkk.\n.kkssss..\n.ksksksk.\n..ssssss.\n...nnns..\n..oooooo.\n.oyooooyo', -10, 12);
+  if (t % 4.3 > 4.13) r(-7, 15, 5, 1, '#f7a16d');
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(2, 12, 10, 8);
+  ctx.clip();
+  sprite('k....k.\nkk..kk.\nkkkkkk.\nkwkkwk.\nkkkkkk.\n.kkkk..\nkkkkkk.', 4, 13 + Math.round(2 - 2 * Math.cos(t * 1.45)));
+  ctx.restore();
+  r(0, 11, 2, 10, ink);
+  r(-11, 21, 23, 5, '#1388ff');
+  r(-11, 21, 23, 1, '#90daff');
+  r(-10, 26, 21, 1, '#15479e');
+  r(9, 22, 3, 4, '#0764c7');
+  r(-11, 23, 5, 1, '#fff');
+  r(-11, 24, 3, 1, '#fff');
+  r(7, 23, 5, 1, '#fff');
+  r(9, 24, 3, 1, '#fff');
+  r(-2, 22, 5, 3, ink);
+  r(-1, 23, 3, 1, yellow);
+}
+
+function drawGrip(ctx, x, mobile, unit) {
+  const y = cable(x, mobile);
+  const radius = 2.25 * unit;
+  // Resolve each sheave independently on its own tangent. Even on a
+  // changing slope the wheel rim is exactly one radius from the axle.
+  for (const sign of [-1, 1]) {
+    const contact = x + sign * 5 * unit;
+    const theta = Math.atan((cable(contact + 0.1, mobile) - cable(contact - 0.1, mobile)) / 0.2);
+    const cx = contact + radius * Math.sin(theta);
+    const cy = cable(contact, mobile) - radius * Math.cos(theta);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.65 * unit;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(x, y + 3 * unit);
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(x / radius);
+    ctx.fillStyle = ink;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.fillStyle = '#d4e5ef';
+    ctx.fillRect(-radius * .62, -unit * .38, 1.24 * radius, unit * .76);
+    ctx.restore();
+  }
+}
+
+export function Ride({curve, reading}) {
+  const ref = useRef(null);
   useEffect(() => {
-    const canvas = ref.current,
-      path = rail.current,
-      track = canvas.parentElement;
-    // Store the running surface once. Across a loop, stay on its upper branch.
-    const length = path.getTotalLength(),
-      ground = [];
-    for (let d = 0; d <= length; d += 0.35) {
-      const p = path.getPointAtLength(d),
-        x = Math.round(p.x);
-      ground[x] = Math.min(ground[x] ?? Infinity, p.y * 1.25);
-    }
-    // Ease over the crossover of each loop without snapping to a different branch.
-    for (const [a, b, apex] of [[255, 355, 60], [848, 943, 68]]) {
-      for (let x = a + 1; x < b; x++) {
-        const f = (x - a) / (b - a);
-        ground[x] = (1 - f) * ground[a] + f * ground[b] - apex * Math.sin(Math.PI * f) ** 2;
-      }
-    }
-    const height = (x) => ground[Math.round(Math.max(0, Math.min(1200, x)))];
-    let stops = [],
-      mobile = false;
-    function measure() {
-      mobile = innerWidth <= 760;
-      const box = track.getBoundingClientRect(),
-        scale = 1200 / box.width;
-      const top = path.ownerSVGElement.getBoundingClientRect().top;
-      stops = [...track.querySelectorAll('.stop')].map((el, i) => {
-        const logo = el.querySelector('img').getBoundingClientRect();
-        const radius = reading ? 12 : Math.min(83, logo.width * scale * 0.5);
-        return {
-          x: 150 + 300 * i,
-          ceiling: reading ? height(150 + 300 * i) - 20 : (logo.top - top) * scale - 10,
-          radius,
-        };
-      });
-    }
-    const ro = new ResizeObserver(measure);
-    ro.observe(track);
-    track.querySelectorAll('.souvenir img').forEach((el) => ro.observe(el));
-    measure();
-    const stop = animate(canvas, (c, t) => {
-      c.scale(2, 2);
-      c.translate(0, 285);
-      const s = mobile ? 6.2 : reading ? 1.95 : 2.55;
-      const distance = t * (mobile ? 142 : reading ? 94 : 104) + 626;
-      const lap = Math.floor((distance + 90) / 1380),
-        x = ((distance + 90) % 1380) - 90;
-      const road = (u) => (mobile ? 42 + 15 * Math.sin(u / 157) : height(u));
-      if (mobile) {
-        c.beginPath();
-        for (let i = 0; i <= 1200; i += 4) c.lineTo(i, road(i));
-        c.lineWidth = 4;
-        c.strokeStyle = ink;
-        c.stroke();
-      }
-      const n = Math.max(0, Math.min(3, Math.floor(x / 300))),
-        obstacle = stops[n];
-      const off = x - obstacle.x;
-      const span = mobile ? 143 : reading ? 101 : 140;
-      const progress = clamp(0.5 + off / (2 * span));
-      const airborne = 4 * progress * (1 - progress);
-      const trick = (lap + n) % 4;
-      const spin = clamp((progress - 0.25) * 2);
-      const wheel = 10 * s;
-      const left = road(x - wheel),
-        right = road(x + wheel);
-      const slope = Math.atan2(right - left, 2 * wheel);
-      const base = (left + right) / 2;
-      const peak = mobile ? 102 : reading ? 75 : Math.max(125, road(obstacle.x) - obstacle.ceiling + 46);
-      const safety = mobile || reading ? 0 : clamp((obstacle.radius + 55 - Math.abs(off)) / 29);
-      const lift = Math.max(peak * airborne, (base - obstacle.ceiling + 21) * safety);
-      const turn =
-        (trick === 0 ? -1 : trick === 2 ? 1 : 0) * Math.PI * 2 * spin * spin * (3 - 2 * spin);
-      const tilt =
-        (1 - airborne) * slope +
-        turn +
-        Math.sin(2 * Math.PI * progress) * [0.18, -0.82, -0.22, -0.5][trick];
-      const y = base - lift;
-      if (airborne > 0.03) {
-        for (let j = 1; j <= 6; j++) {
-          const a = t * 3 + j * 1.37,
-            f = a % 1,
-            size = (1 - f) * 7 + 1;
-          c.fillStyle = [blue, orange, yellow, '#ff247b'][j % 4];
-          c.globalAlpha = airborne * (1 - f);
-          c.fillRect(x - 14 * s - f * 58, y - 12 * s + Math.sin(a * 3) * 11 + f * 35, size, size);
+    if (reading) return;
+    let previous = 0, angle = 0, speed = 0;
+    const mobile = matchMedia('(max-width: 760px)');
+    return animate(ref.current, (c, t) => {
+      const narrow = mobile.matches;
+      const unit = narrow ? 5.2 : 2.18;
+      const {x, acceleration} = route(t);
+      const y = cable(x, narrow);
+      // Small-angle pendulum with viscous damping. Inertia opposes the
+      // trolley at departure, then carries the cabin forward under braking.
+      if (t === 0) angle = speed = 0;
+      const dt = Math.max(0, t - previous);
+      previous = t;
+      speed += (-31 * Math.sin(angle) - 3.1 * speed + acceleration / 68) * dt;
+      angle += speed * dt;
+
+      c.scale(2,2);
+      c.translate(0, 18);
+      c.beginPath();
+      for (let i = 0; i <= 1200; i++) c.lineTo(i, cable(i, narrow));
+      c.strokeStyle = ink;
+      c.lineWidth = narrow ? 4.5 : 2;
+      c.stroke();
+      if (narrow) {
+        for (let i = 0; i < 4; i++) {
+          const ax = 150 + i * gap;
+          c.fillStyle = ink;
+          c.fillRect(ax - 15, cable(ax, true) - 15, 30, 30);
+          c.fillStyle = ['#068fe9', '#b12f37', '#255bcf', '#f6531b'][i];
+          c.fillRect(ax - 9, cable(ax, true) - 9, 18, 18);
         }
-        c.globalAlpha = 1;
       }
-      c.translate(x, y - 13 * s);
-      c.rotate(tilt);
-      c.scale(s, s);
-      if (trick === 3) c.scale(Math.cos(2 * Math.PI * spin), 1);
-      c.translate(0, 13);
-      drawBike(c, distance / (s * 9), airborne, trick === 1 ? airborne : 0);
+      drawGrip(c, x, narrow, unit);
+      c.translate(x, y + 2.5 * unit);
+      c.rotate(angle);
+      c.scale(unit, unit);
+      drawCabin(c,t);
     });
-    return () => {
-      stop();
-      ro.disconnect();
-    };
   }, [reading]);
+  if (!reading) return <canvas className="pixel-ride" width="2400" height="500" ref={ref} aria-hidden="true" />;
   return (
-    <>
-      <svg
-        className="thread"
-        viewBox="0 0 1200 187.5"
-        preserveAspectRatio="none"
-        fill="none"
-        aria-hidden="true"
-      >
-        <g transform="scale(1 1.25)">
-          <path
-            ref={rail}
-            d={curve}
-            stroke="#212122"
-            strokeWidth="2.5"
-            vectorEffect="non-scaling-stroke"
-          />
-          <path
-            d={curve}
-            pathLength="1"
-            className="travel"
-            stroke="#1596ff"
-            strokeWidth="3"
-            vectorEffect="non-scaling-stroke"
-          />
-        </g>
-      </svg>
-      <canvas className="pixel-ride" width="2400" height="960" ref={ref} aria-hidden="true" />
-    </>
+    <svg className="thread" viewBox="0 0 1200 187.5" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <g transform="scale(1 1.25)">
+        <path d={curve} stroke="#212122" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+        <path d={curve} pathLength="1" className="travel" stroke="#1596ff" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+      </g>
+    </svg>
   );
 }
 const plane =
