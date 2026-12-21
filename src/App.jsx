@@ -62,7 +62,7 @@ function Header({ page, ask, night }) {
         href={href.home}
         onClick={() => window.scrollTo(0, 0)}
       >
-        <img src={asset('/ali-pixel.png')} width="51" height="51" alt="" fetchpriority="high" />
+        <img src={asset('/media/portrait.jpg')} width="51" height="51" alt="" fetchpriority="high" />
       </a>
       <nav aria-label="Primary">
         {nav.map(([key, label]) => (

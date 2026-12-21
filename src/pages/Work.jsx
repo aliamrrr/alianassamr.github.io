@@ -204,56 +204,187 @@ const colors = ['#f6531b', '#255bcf', '#b12f37', '#068fe9'];
 const order = [3, 2, 1, 0];
 const curve =
   'M-10 87 C68 40 95 70 150 70C215 70 288 132 320 79C343 33 267 37 301 78C337 126 391 43 450 43C561 43 582 135 750 90C828 69 863 29 906 70C942 108 871 123 887 75C898 42 1001 51 1050 51C1115 51 1161 78 1210 34';
-function Thread() {
+
+function Thread({ target, reading }) {
+  const rail = useRef(null),
+    rider = useRef(null),
+    position = useRef(0.515);
+  useEffect(() => {
+    if (reading) return;
+    const line = rail.current,
+      length = line.getTotalLength(),
+      skater = rider.current;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const point = (t) => line.getPointAtLength(length * t);
+    const start = position.current,
+      since = performance.now();
+    const goal = target ?? 0.515;
+    const duration = 360 + Math.abs(goal - start) * 900;
+    let frame;
+    function roll(now) {
+      const elapsed = now - since;
+      const progress = reduced.matches ? 1 : Math.min(1, elapsed / duration);
+      const idle = target === null && !reduced.matches && progress === 1;
+      const t =
+        start +
+        ((goal - start) * (1 - Math.cos(progress * Math.PI))) / 2 +
+        (idle ? 0.017 * Math.sin((elapsed - duration) * 0.0018) : 0);
+      position.current = t;
+      const a = point(t - 0.017),
+        b = point(t + 0.017);
+      const tilt = (Math.atan2((b.y - a.y) * 1.25, b.x - a.x) * 180) / Math.PI;
+      skater.setAttribute(
+        'transform',
+        'translate(' + (a.x + b.x) / 2 + ' ' + (a.y + b.y) * 0.625 + ') rotate(' + tilt + ')',
+      );
+      if (progress < 1 || idle) frame = requestAnimationFrame(roll);
+    }
+    roll(since);
+    return () => cancelAnimationFrame(frame);
+  }, [target, reading]);
   return (
     <svg
       className="thread"
-      viewBox="0 0 1200 150"
+      viewBox="0 0 1200 187.5"
       preserveAspectRatio="none"
       fill="none"
       aria-hidden="true"
     >
-      <path d={curve} stroke="#2b2721" strokeWidth="3" vectorEffect="non-scaling-stroke" />
-      <path
-        d={curve}
-        pathLength="1"
-        className="travel"
-        stroke="#ff5924"
-        strokeWidth="4"
-        vectorEffect="non-scaling-stroke"
-      />
+      <g transform="scale(1 1.25)">
+        <path
+          ref={rail}
+          d={curve}
+          stroke="#212122"
+          strokeWidth="2.5"
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          d={curve}
+          pathLength="1"
+          stroke="#1596ff"
+          strokeDasharray=".21 1"
+          strokeDashoffset="-.365"
+          strokeWidth="2.8"
+          vectorEffect="non-scaling-stroke"
+        />
+      </g>
+      {!reading && (
+        <g ref={rider}>
+          <image href={asset('/scenes/skate.svg')} x="-77" y="-101.6" width="137" height="104.7" />
+        </g>
+      )}
     </svg>
   );
 }
+
 export default function Work() {
   const [active, setActive] = useState(null),
-    dialog = useRef(null),
+    [target, aim] = useState(null);
+  const title = useRef(null),
     source = useRef(null);
   const job = jobs[active],
     p = job && getProject(job.slug);
-  function step(dir) {
-    setActive((i) => (i + dir + 4) % 4);
-    dialog.current.scrollTop = 0;
+  function close() {
+    setActive(null);
+    requestAnimationFrame(() => source.current?.focus({ preventScroll: true }));
   }
   useEffect(() => {
-    if (active === null || dialog.current.open) return;
-    dialog.current.showModal();
+    if (active === null) return;
+    title.current.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    function keys(e) {
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowRight') setActive((i) => (i + 3) % 4);
+      if (e.key === 'ArrowLeft') setActive((i) => (i + 1) % 4);
+    }
+    window.addEventListener('keydown', keys);
+    return () => window.removeEventListener('keydown', keys);
   }, [active]);
   return (
-    <section className="journey">
-      <header>
+    <section className={'journey' + (job ? ' reading' : '')}>
+      <header hidden={!!job}>
         <h1>
-          My work<span className="work-period">.</span>
+          Wor<i>k</i>
+          <span className="work-period">.</span>
         </h1>
         <div className="work-actions">
-          <WorkSound reading={active !== null} />
-          <a className="script-link" target="_blank" rel="noopener noreferrer" href={profile.resume}>
+          <WorkSound reading={!!job} />
+          <a
+            className="script-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            href={profile.resume}
+          >
             Full résumé
           </a>
         </div>
       </header>
-      <div className="track">
-        <Thread />
+      {job && (
+        <article className="role-scene" key={active} aria-live="polite">
+          <button className="dismiss" onClick={close} aria-label="Close experience">
+            Close　×
+          </button>
+          <div className="role-copy">
+            <CompanyLogo i={active} />
+            <div className="role-meta">
+              {dates[active]}　/　{job.facts[1][1]}
+            </div>
+            <h1 ref={title} tabIndex={-1}>
+              {job.role}
+            </h1>
+            <p>
+              {active === 3 ? (
+                <>
+                  I built a vehicle detector on a Jetson Nano and sent detections to a traffic
+                  management system in real time. Tuning the model and calibrating precision in
+                  TensorRT made inference <strong>14× faster.</strong>
+                </>
+              ) : (
+                job.story
+              )}
+            </p>
+            {p?.clickable && (
+              <a className="script-link" href={href.project(job.slug)}>
+                {active === 0 ? 'Explore my role' : 'Read the case study'}
+              </a>
+            )}
+            <details>
+              <summary>More details</summary>
+              <p>{job.facts.map(([k, v]) => v).join(' · ')}</p>
+              <ol>
+                {job.made.map(([id, text]) => (
+                  <li key={id}>
+                    <Symbol id={id} />
+                    {text}
+                  </li>
+                ))}
+              </ol>
+              {p?.quote && (
+                <blockquote>
+                  “{p.quote.text}” <cite>{p.quote.by}</cite>
+                </blockquote>
+              )}
+            </details>
+          </div>
+          <div className="role-art">
+            {active === 3 ? (
+              <img
+                className="speed-car"
+                src={asset('/scenes/vehicle.svg')}
+                alt="Vehicle detection on the Jetson Nano"
+              />
+            ) : job.media === 'table' ? (
+              <TableQA variant="case" />
+            ) : job.media ? (
+              <img src={asset(job.media)} alt="Defensive lines reconstructed from match footage" />
+            ) : (
+              <Art i={active} />
+            )}
+          </div>
+        </article>
+      )}
+      <div className="track" onPointerLeave={() => aim(null)}>
+        <Thread target={target} reading={!!job} />
         {order.map((i, k) => (
           <button
             type="button"
@@ -261,14 +392,17 @@ export default function Work() {
             key={i}
             style={{
               '--level': [70, 43, 90, 51][k],
-              '--tilt': [-5, 5, -4, 4][k] + 'deg',
+              '--tilt': '0deg',
               '--time': -k * 1.35 + 's',
               '--accent': colors[i],
             }}
-            aria-haspopup="dialog"
+            aria-pressed={i === active}
+            onPointerEnter={() => aim([0.074, 0.34, 0.515, 0.845][k])}
+            onFocus={() => aim([0.074, 0.34, 0.515, 0.845][k])}
+            onBlur={() => aim(null)}
             onClick={(e) => {
               source.current = e.currentTarget;
-              dialog.current.style.setProperty('--origin', 12.5 + k * 25 + '%');
+              aim(null);
               setActive(i);
             }}
           >
@@ -284,100 +418,7 @@ export default function Work() {
           </button>
         ))}
       </div>
-      <p className="explore">
-        <svg
-          width="23"
-          height="23"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M6 5l5 16 3-7 7-3ZM2 9H0M4 3L2 1m8 2 1-3" />
-        </svg>{' '}
-        Select a logo to explore my role.
-      </p>
-      <dialog
-        ref={dialog}
-        className="folio-sheet"
-        aria-labelledby="jobTitle"
-        onClose={() => {
-          setActive(null);
-          source.current?.focus({ preventScroll: true });
-        }}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) e.currentTarget.close();
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowRight') step(-1);
-          if (e.key === 'ArrowLeft') step(1);
-        }}
-      >
-        {job && (
-          <div className="leaf" style={{ '--accent': colors[active] }}>
-            <header className="binder">
-              <button aria-label="Previous experience" onClick={() => step(1)}>
-                ←
-              </button>
-              <span>{dates[active]}</span>
-              <button aria-label="Next experience" onClick={() => step(-1)}>
-                →
-              </button>
-              <CompanyLogo i={active} />
-              <button aria-label="Close experience" onClick={() => dialog.current.close()}>
-                ×
-              </button>
-            </header>
-            <article key={job.slug} aria-live="polite">
-              <div className="proof">
-                {job.media === 'table' ? (
-                  <TableQA variant="case" />
-                ) : job.media ? (
-                  <img
-                    src={asset(job.media)}
-                    alt="Defensive lines reconstructed from match footage"
-                  />
-                ) : (
-                  <Art i={active} />
-                )}
-              </div>
-              <div className="account">
-                <h2 id="jobTitle">{job.name}</h2>
-                <h3>{job.role}</h3>
-                <p>{job.story}</p>
-                <dl>
-                  {job.facts.map(([k, v]) => (
-                    <div key={k}>
-                      <dt>{k}</dt>
-                      <dd>{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                {p.clickable && (
-                  <a className="script-link" href={href.project(job.slug)}>
-                    {job.slug === 'sopra' ? 'Explore my role' : 'Read the case study'}
-                  </a>
-                )}
-              </div>
-              <ol className="process">
-                {job.made.map(([id, text]) => (
-                  <li key={id}>
-                    <Symbol id={id} />
-                    <span>{text}</span>
-                  </li>
-                ))}
-              </ol>
-              {p.quote && (
-                <blockquote>
-                  “{p.quote.text}”<cite>{p.quote.by}</cite>
-                </blockquote>
-              )}
-            </article>
-          </div>
-        )}
-      </dialog>
+      {!job && <p className="explore">Select a stop to explore</p>}
     </section>
   );
 }
